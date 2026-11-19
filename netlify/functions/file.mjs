@@ -11,6 +11,8 @@ export default async (req) => {
   const url = new URL(req.url);
 
   if (req.method === "GET") {
+    const viewPin = Netlify.env.get("VIEW_PIN");
+    if (viewPin && url.searchParams.get("k") !== viewPin) return json({ error: "Access password required" }, 401);
     const id = url.searchParams.get("id");
     if (!id) return json({ error: "Missing id" }, 400);
     const r = await store.getWithMetadata(id, { type: "arrayBuffer" });
@@ -20,7 +22,7 @@ export default async (req) => {
       headers: {
         "content-type": (r.metadata && r.metadata.mime) || "application/octet-stream",
         "content-disposition": `inline; filename*=UTF-8''${encodeURIComponent(name)}`,
-        "cache-control": "private, max-age=31536000, immutable",
+        "cache-control": "private, max-age=86400",
       },
     });
   }

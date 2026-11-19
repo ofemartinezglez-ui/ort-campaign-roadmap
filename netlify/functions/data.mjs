@@ -1,8 +1,9 @@
 // ORT Campaign Roadmap – shared data (Netlify Functions v2 + Netlify Blobs)
-// GET  /api/data            -> latest roadmap JSON (or null if nothing saved yet)
+// GET  /api/data            -> latest roadmap JSON (initial data from seed.mjs until the first save); needs x-view-pin if VIEW_PIN is set
 // POST /api/data            -> checks the edit PIN (header x-edit-pin)
 // PUT  /api/data            -> saves the roadmap (needs x-edit-pin; x-base-rev guards against overwriting a newer save)
 import { getStore } from "@netlify/blobs";
+import seed from "./seed.mjs";
 
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
@@ -11,10 +12,13 @@ export default async (req) => {
   const store = getStore({ name: "roadmap", consistency: "strong" });
   const pin = Netlify.env.get("EDIT_PIN");
   const okPin = () => pin && req.headers.get("x-edit-pin") === pin;
+  const viewPin = Netlify.env.get("VIEW_PIN"); // optional access password for viewers
+  const okView = () => !viewPin || req.headers.get("x-view-pin") === viewPin || okPin();
 
   if (req.method === "GET") {
+    if (!okView()) return json({ error: "Access password required" }, 401);
     const data = await store.get("data", { type: "text" });
-    return new Response(data || "null", { headers: { "content-type": "application/json", "cache-control": "no-store" } });
+    return new Response(data || JSON.stringify(seed), { headers: { "content-type": "application/json", "cache-control": "no-store" } });
   }
 
   if (req.method === "POST") return okPin() ? json({ ok: true }) : json({ error: "Wrong PIN" }, 403);

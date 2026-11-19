@@ -260,6 +260,18 @@ body.exporting .noexport{display:none!important}
 .editor .x{position:absolute;top:16px;right:16px;width:34px;height:34px;border-radius:50%;border:none;background:rgba(255,255,255,.2);color:#fff;font-size:18px}
 
 .live{display:inline-block;margin-left:10px;font-size:11.5px!important;font-weight:800!important;color:#1D6B52!important;background:#DDF1EA;padding:3px 10px;border-radius:14px;vertical-align:middle}
+body.booting #page{visibility:hidden}
+.lock{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 80% 10%,rgba(61,143,224,.35),transparent 45%),linear-gradient(120deg,#061B3F,#0A2A5E 55%,#0B5CAD)}
+.lock.on{display:flex}
+.lock form{background:#fff;border-radius:22px;padding:30px 28px;width:100%;max-width:400px;box-shadow:0 30px 60px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:12px}
+.lock .lk{font-size:10.5px;letter-spacing:2.5px;font-weight:800;color:#0B5CAD}
+.lock h2{font-size:26px;color:#0A2A5E;line-height:1.1}.lock h2 em{font-style:normal;color:#3D8FE0}
+.lock p{font-size:13px;color:#64748B}
+.lock input[type=password]{font-family:inherit;font-size:15px;border:1.5px solid #D5DCE6;border-radius:12px;padding:12px 14px}
+.lock input[type=password]:focus{outline:none;border-color:#0B5CAD;box-shadow:0 0 0 3px rgba(11,92,173,.15)}
+.lock label{font-size:12.5px;color:#475569;display:flex;gap:8px;align-items:center}
+.lock button{border:none;background:#0A2A5E;color:#fff;font-weight:800;font-size:14px;padding:13px;border-radius:12px;font-family:inherit;cursor:pointer}
+.lock .lmsg{font-size:12.5px;font-weight:700;color:#8A6A1C;min-height:16px}
 /* view toggle */
 .seg{display:inline-flex;background:#E8EEF6;border-radius:30px;padding:3px}
 .seg button{border:none;background:transparent;color:var(--grey);font-weight:800;font-size:12.5px;padding:6px 12px;border-radius:30px}
@@ -449,6 +461,9 @@ body.vlist #gcard{display:none} .listv{display:none} body.vlist .listv{display:g
 </main>
 
 </div><!-- /page -->
+<div class="lock" id="lock"><form><div class="lk">ORGANIZATIONAL RESILIENCE TEAM · KOC</div><h2>Awareness Campaigns <em>Roadmap</em></h2><p>This page is restricted. Enter the access password.</p>
+  <input type="password" placeholder="Access password" autocomplete="current-password" required><label><input type="checkbox" checked> Remember on this device</label>
+  <button type="submit">Open roadmap</button><div class="lmsg"></div></form></div>
 <div id="tip"></div>
 <div class="draftbar noexport" id="draftbar">You have unsaved edits from your last session. <button class="rs">Restore them</button><button class="ds">Discard</button></div>
 <div class="busy" id="busy"><div>Preparing export… please wait</div></div>
@@ -886,333 +901,13 @@ let DATA = /*DATA-START*/{
     "Feb": "2027-02-07",
     "Mar": "2027-03-07"
   },
-  "campaigns": [
-    {
-      "name": "STAR",
-      "color": "#C49A2C",
-      "status": "done",
-      "bars": [
-        {
-          "from": "Nov W2",
-          "to": "Nov W3",
-          "type": "launched",
-          "label": "✓ Delivered"
-        }
-      ],
-      "items": [
-        {
-          "name": "All campaign material",
-          "note": "Delivered",
-          "prod": 100,
-          "from": "Nov W2",
-          "to": "Nov W3",
-          "type": "launched",
-          "label": "✓ Delivered"
-        }
-      ]
-    },
-    {
-      "name": "ISTAMER",
-      "color": "#5E6AAE",
-      "status": "tbc",
-      "bars": [
-        {
-          "from": "Dec W1",
-          "to": "Mar W4",
-          "type": "tbc",
-          "label": "DATES TO BE CONFIRMED"
-        }
-      ],
-      "pending": [
-        "Content to be defined"
-      ]
-    },
-    {
-      "name": "EVERY SECOND MATTERS",
-      "color": "#1B8A8C",
-      "status": "ready",
-      "statusText": "Ready · Launch Jan",
-      "bars": [
-        {
-          "from": "Jan W1",
-          "to": "Jan W3",
-          "type": "launch",
-          "label": "▶ LAUNCH"
-        }
-      ],
-      "items": [
-        {
-          "name": "Booklet",
-          "note": "Designer artwork",
-          "prod": 100,
-          "from": "Jan W1",
-          "to": "Jan W1",
-          "type": "launch",
-          "label": "Launch"
-        },
-        {
-          "name": "Screensaver – Postmaster",
-          "note": "QR code · Booklet + Video",
-          "prod": 100,
-          "from": "Jan W1",
-          "to": "Jan W1",
-          "type": "launch",
-          "label": "Launch"
-        },
-        {
-          "name": "1st Video",
-          "prod": 100,
-          "from": "Jan W1",
-          "to": "Jan W1",
-          "type": "launch",
-          "label": "Release"
-        },
-        {
-          "name": "2nd Video",
-          "prod": 100,
-          "from": "Jan W2",
-          "to": "Jan W2",
-          "type": "launch",
-          "label": "Release"
-        },
-        {
-          "name": "Box",
-          "note": "Mug · Booklet · Pin",
-          "prod": 100,
-          "from": "Jan W3",
-          "to": "Jan W3",
-          "type": "launch",
-          "label": "Hand-out"
-        },
-        {
-          "name": "Event",
-          "event": "Jan W3",
-          "label": "Event"
-        }
-      ]
-    },
-    {
-      "name": "BUSINESS CONTINUITY",
-      "color": "#0B5CAD",
-      "status": "prog",
-      "bars": [
-        {
-          "from": "Nov W2",
-          "to": "Jan W2",
-          "type": "launch",
-          "label": "Roll-out"
-        }
-      ],
-      "items": [
-        {
-          "name": "E-Book A4",
-          "prod": 100,
-          "from": "Nov W2",
-          "to": "Nov W3",
-          "type": "launched",
-          "label": "✓ Launched"
-        },
-        {
-          "name": "Booklet Card",
-          "note": "Designer · QR code needed",
-          "prod": 50,
-          "from": "Nov W3",
-          "to": "Dec W1",
-          "type": "launch",
-          "label": "Launch"
-        },
-        {
-          "name": "Screensaver – Postmaster",
-          "note": "QR code · Booklet + Video",
-          "prod": 50,
-          "from": "Nov W3",
-          "to": "Dec W1",
-          "type": "launch",
-          "label": "Launch"
-        },
-        {
-          "name": "Screensaver 1",
-          "note": "Opening Video + e-Booklet",
-          "prod": null,
-          "from": "Dec W2",
-          "to": "Dec W3",
-          "type": "launch",
-          "label": "Launch"
-        },
-        {
-          "name": "Screensaver 2",
-          "note": "2nd Video + e-Booklet",
-          "prod": null,
-          "from": "Dec W3",
-          "to": "Dec W4",
-          "type": "launch",
-          "label": "Launch"
-        },
-        {
-          "name": "Screensaver 3",
-          "note": "3rd Video + e-Booklet",
-          "prod": null,
-          "from": "Dec W4",
-          "to": "Jan W1",
-          "type": "launch",
-          "label": "Launch"
-        },
-        {
-          "name": "Screensaver 4",
-          "note": "4th Video + e-Booklet",
-          "prod": null,
-          "from": "Jan W1",
-          "to": "Jan W2",
-          "type": "launch",
-          "label": "Launch"
-        },
-        {
-          "name": "Event",
-          "note": "7 January",
-          "event": "Jan W1",
-          "date": "7 Jan",
-          "label": "BC Event"
-        }
-      ]
-    },
-    {
-      "name": "METHANE",
-      "color": "#4A8B66",
-      "status": "ready",
-      "statusText": "Ready · Launch Nov",
-      "bars": [
-        {
-          "from": "Nov W3",
-          "to": "Dec W4",
-          "type": "launch",
-          "label": "▶ LAUNCH"
-        }
-      ],
-      "items": [
-        {
-          "name": "Booklet / Card",
-          "note": "Designer",
-          "prod": 90,
-          "from": "Nov W3",
-          "to": "Nov W4",
-          "type": "launch",
-          "label": "Launch"
-        },
-        {
-          "name": "Screensaver – Postmaster AR-EN",
-          "note": "QR code · Video",
-          "prod": 90,
-          "from": "Dec W1",
-          "to": "Dec W4",
-          "type": "launch",
-          "label": "Live"
-        },
-        {
-          "name": "Event",
-          "note": "Deliver booklet with card",
-          "event": "Dec W2",
-          "label": "Event"
-        }
-      ]
-    },
-    {
-      "name": "EOC",
-      "color": "#B97A3E",
-      "status": "sched",
-      "bars": [
-        {
-          "from": "Nov W3",
-          "to": "Dec W3",
-          "type": "launch",
-          "label": "Launch"
-        }
-      ],
-      "items": [
-        {
-          "name": "Flip Book – Handbook",
-          "prod": null,
-          "from": "Nov W3",
-          "to": "Nov W4",
-          "type": "launch",
-          "label": "Launch"
-        },
-        {
-          "name": "Screensaver",
-          "prod": null,
-          "from": "Nov W4",
-          "to": "Dec W3",
-          "type": "launch",
-          "label": "Live"
-        },
-        {
-          "name": "Video",
-          "prod": null,
-          "from": "Nov W4",
-          "to": "Dec W1",
-          "type": "launch",
-          "label": "Release"
-        }
-      ]
-    },
-    {
-      "name": "ORT & HSE WSTF",
-      "color": "#3D7FB8",
-      "status": "sched",
-      "bars": [
-        {
-          "from": "Dec W1",
-          "to": "Jan W4",
-          "type": "launch",
-          "label": "Launch"
-        }
-      ],
-      "items": [
-        {
-          "name": "Screensaver – Postmaster",
-          "note": "4 posts · one QR code · Video",
-          "prod": null,
-          "from": "Dec W1",
-          "to": "Dec W2",
-          "type": "launch",
-          "label": "Live"
-        },
-        {
-          "name": "2nd Screensaver",
-          "prod": null,
-          "from": "Dec W3",
-          "to": "Dec W4",
-          "type": "launch",
-          "label": "Live"
-        },
-        {
-          "name": "3rd Screensaver",
-          "prod": null,
-          "from": "Jan W1",
-          "to": "Jan W2",
-          "type": "launch",
-          "label": "Live"
-        },
-        {
-          "name": "4th Screensaver",
-          "prod": null,
-          "from": "Jan W3",
-          "to": "Jan W4",
-          "type": "launch",
-          "label": "Live"
-        },
-        {
-          "name": "Event",
-          "event": "Dec W1",
-          "label": "Event"
-        }
-      ]
-    }
-  ]
-}
-/*DATA-END*/;
+  "campaigns": []
+}/*DATA-END*/;
 let ORIG_JSON = JSON.stringify(DATA);
 /* online mode (Netlify): set at boot when /api/data answers */
-let ONLINE=false, EDIT_PIN=null;
+let ONLINE=false, EDIT_PIN=null, VIEW_KEY='';
+try{VIEW_KEY=sessionStorage.getItem('ortView')||localStorage.getItem('ortView')||''}catch(e){}
+if(/^https?:/.test(location.protocol))document.body.classList.add('booting');
 try{EDIT_PIN=sessionStorage.getItem('ortPin')}catch(e){}
 
 /* ---------- constants & helpers ---------- */
@@ -1246,7 +941,7 @@ function ownHTML(o){
 /* evidence */
 const evCount=x=>(x.evidence||[]).length;
 const isImg=e=>/^image\//.test(e.mime||'')&&!!(e.data||e.fileId);
-const evSrc=e=>e.data||('/api/file?id='+encodeURIComponent(e.fileId));
+const evSrc=e=>e.data||('/api/file?id='+encodeURIComponent(e.fileId)+(VIEW_KEY?'&k='+encodeURIComponent(VIEW_KEY):''));
 const evIcon=e=>e.url?"🔗":/^image\//.test(e.mime||"")?"🖼":/pdf/.test(e.mime||"")?"📄":"📎";
 function clip(ci,n){return n?`<button class="clip noexport" title="Evidence" onclick="event.stopPropagation();openD(${ci},true)">📎 ${n}</button>`:""}
 function getPath(path){return path.split('.').reduce((o,k)=>o[k],DATA)}
@@ -1621,6 +1316,24 @@ function downloadFile(){
   const d=document.getElementById('dirty');if(d)d.textContent="✓ File downloaded – send this new file";
 }
 
+async function loadOnline(){
+  try{const r=await fetch('/api/data',{cache:'no-store',headers:{'x-view-pin':VIEW_KEY}});
+    if(r.status===401)return 'locked';
+    if(r.ok&&/json/.test(r.headers.get('content-type')||'')){ONLINE=true;const d=await r.json();
+      if(d&&d.campaigns){DATA=d;}ORIG_JSON=JSON.stringify(DATA);render();return true}
+  }catch(e){}
+  return false;
+}
+function showLock(){
+  const L=document.getElementById('lock');L.classList.add('on');document.body.classList.remove('booting');
+  const f=L.querySelector('form'),inp=L.querySelector('input[type=password]'),msg=L.querySelector('.lmsg');
+  setTimeout(()=>inp.focus(),100);
+  f.onsubmit=async ev=>{ev.preventDefault();VIEW_KEY=inp.value;msg.textContent='Checking…';
+    const ok=await loadOnline();
+    if(ok===true){try{(L.querySelector('input[type=checkbox]').checked?localStorage:sessionStorage).setItem('ortView',VIEW_KEY)}catch(e){}
+      L.classList.remove('on');liveChip();draftCheck();}
+    else{msg.textContent='Wrong password – try again.';inp.select()}};
+}
 async function ensurePin(){
   if(EDIT_PIN)return true;
   const p=prompt('Enter the edit PIN to save changes:');if(!p)return false;
@@ -1645,7 +1358,7 @@ function liveChip(){const el=document.getElementById('live');if(!el)return;
   if(!ONLINE){el.style.display='none';return}
   el.style.display='';const t=DATA.savedAt?new Date(DATA.savedAt):null;
   el.innerHTML='● Live'+(t?` · updated ${t.toLocaleDateString('en-GB',{day:'numeric',month:'short'})} ${t.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}`:'');}
-addEventListener('beforeunload',e=>{if(ONLINE&&JSON.stringify(DATA)!==ORIG_JSON){e.preventDefault();e.returnValue=''}});
+addEventListener('beforeunload',e=>{if(ONLINE&&ORIG_JSON&&JSON.stringify(DATA)!==ORIG_JSON){e.preventDefault();e.returnValue=''}});
 
 /* draft restore banner */
 function draftCheck(){try{const d=localStorage.getItem(DRAFT_KEY);
@@ -1658,11 +1371,10 @@ function draftCheck(){try{const d=localStorage.getItem(DRAFT_KEY);
 setView(VIEW,true);
 (async()=>{
   if(/^https?:/.test(location.protocol)){
-    try{const r=await fetch('/api/data',{cache:'no-store'});
-      if(r.ok&&/json/.test(r.headers.get('content-type')||'')){ONLINE=true;const d=await r.json();
-        if(d&&d.campaigns){DATA=d;}ORIG_JSON=JSON.stringify(DATA);render();}
-    }catch(e){}
+    const ok=await loadOnline();
+    if(ok==='locked'){showLock();return}
   }
+  document.body.classList.remove('booting');
   liveChip();draftCheck();
 })();
 setTimeout(()=>document.body.classList.add('settled'),2500);
