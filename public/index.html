@@ -260,18 +260,6 @@ body.exporting .noexport{display:none!important}
 .editor .x{position:absolute;top:16px;right:16px;width:34px;height:34px;border-radius:50%;border:none;background:rgba(255,255,255,.2);color:#fff;font-size:18px}
 
 .live{display:inline-block;margin-left:10px;font-size:11.5px!important;font-weight:800!important;color:#1D6B52!important;background:#DDF1EA;padding:3px 10px;border-radius:14px;vertical-align:middle}
-body.booting #page{visibility:hidden}
-.lock{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 80% 10%,rgba(61,143,224,.35),transparent 45%),linear-gradient(120deg,#061B3F,#0A2A5E 55%,#0B5CAD)}
-.lock.on{display:flex}
-.lock form{background:#fff;border-radius:22px;padding:30px 28px;width:100%;max-width:400px;box-shadow:0 30px 60px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:12px}
-.lock .lk{font-size:10.5px;letter-spacing:2.5px;font-weight:800;color:#0B5CAD}
-.lock h2{font-size:26px;color:#0A2A5E;line-height:1.1}.lock h2 em{font-style:normal;color:#3D8FE0}
-.lock p{font-size:13px;color:#64748B}
-.lock input[type=password]{font-family:inherit;font-size:15px;border:1.5px solid #D5DCE6;border-radius:12px;padding:12px 14px}
-.lock input[type=password]:focus{outline:none;border-color:#0B5CAD;box-shadow:0 0 0 3px rgba(11,92,173,.15)}
-.lock label{font-size:12.5px;color:#475569;display:flex;gap:8px;align-items:center}
-.lock button{border:none;background:#0A2A5E;color:#fff;font-weight:800;font-size:14px;padding:13px;border-radius:12px;font-family:inherit;cursor:pointer}
-.lock .lmsg{font-size:12.5px;font-weight:700;color:#8A6A1C;min-height:16px}
 /* view toggle */
 .seg{display:inline-flex;background:#E8EEF6;border-radius:30px;padding:3px}
 .seg button{border:none;background:transparent;color:var(--grey);font-weight:800;font-size:12.5px;padding:6px 12px;border-radius:30px}
@@ -395,10 +383,152 @@ body.vlist #gcard{display:none} .listv{display:none} body.vlist .listv{display:g
   @page{size:A3 landscape;margin:10mm}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+
+/* ================= v2: exact-date Gantt ================= */
+:root{--label:270px;--own:170px;--prod:118px;--lead:calc(var(--label) + var(--own) + var(--prod))}
+.trow{display:grid;grid-template-columns:var(--label) var(--own) var(--prod) 1fr;align-items:center;position:relative}
+.trow>.name,.trow>.ilabel{grid-column:1}.trow>.own{grid-column:2}.trow>.pr{grid-column:3}
+.track{grid-column:4;position:relative;height:100%;min-height:52px}
+.camp .trow.main{min-height:64px}
+.thead{display:grid;grid-template-columns:var(--label) var(--own) var(--prod) 1fr;align-items:end;position:sticky;top:0;z-index:8;background:#fff}
+.thead .colh{padding-bottom:8px}
+.mrow{position:relative;height:30px}
+.mrow .m{position:absolute;top:0;height:28px;border-radius:10px;color:#fff;font-size:12px;font-weight:800;letter-spacing:2.5px;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap}
+.wrow{position:relative;height:30px}
+.wrow span{position:absolute;top:6px;transform:translateX(-50%);font-size:9.5px;font-weight:700;color:#94A3B8;white-space:nowrap}
+.gridl{position:absolute;top:0;bottom:0;left:var(--lead);right:0;pointer-events:none;z-index:0}
+.gridl i{position:absolute;top:0;bottom:0;border-left:1px dashed #E8EDF3}
+.gridl i.mo{border-left:1.5px solid #CFD8E3}
+.gridl .wk{position:absolute;top:0;bottom:0;background:rgba(241,245,251,.55)}
+.gridl .now{position:absolute;top:-8px;bottom:-4px;border-left:2.5px solid var(--ink);z-index:6}
+.gridl .now span{position:absolute;bottom:-24px;left:-30px;background:var(--ink);color:#fff;font-size:10px;font-weight:800;letter-spacing:1.4px;padding:3px 9px;border-radius:20px}
+.gridl .now:before{content:"";position:absolute;top:-5px;left:-6.5px;width:10px;height:10px;border-radius:50%;background:var(--ink)}
+.chart{position:relative;padding-bottom:6px}
+
+/* bars */
+.pbar,.lbar{position:absolute;border-radius:20px;display:flex;align-items:center;white-space:nowrap;z-index:3;box-sizing:border-box}
+.pbar{height:13px;top:7px;background:#EADFC2;overflow:visible}
+.pbar>i{position:absolute;left:0;top:0;bottom:0;border-radius:20px;background:linear-gradient(90deg,#B8901F,#D9B24A)}
+.pbar.full>i{background:linear-gradient(90deg,#B8901F,#C49A2C)}
+.pbar .tx{position:relative;font-size:9.5px;font-weight:800;color:#6E5410;padding:0 8px;z-index:1}
+.lbar{height:22px;top:24px;padding:0 10px;font-size:11px;font-weight:800;color:#fff;background:linear-gradient(90deg,var(--c),var(--c2));box-shadow:0 5px 12px -7px var(--c)}
+.lbar.launched{background:var(--cd)}
+.lbar .tx,.pbar .tx{overflow:visible}
+.out{position:absolute;left:calc(100% + 7px);top:50%;transform:translateY(-50%);font-size:11px;font-weight:800;color:var(--cd);white-space:nowrap;pointer-events:none}
+.pbar .out{color:#8A6A1C;font-size:10px}
+.out small{font-weight:600;opacity:.85}
+.main .pbar{top:9px;height:10px}
+.main .pbar .tx{display:none}
+.main .lbar{top:25px;height:26px;font-size:12px}
+.ev{position:absolute;top:22px;width:20px;height:20px;margin-left:-10px;transform:rotate(45deg);background:var(--c);border:3px solid #fff;box-shadow:0 0 0 2px var(--c);z-index:4}
+.evl{position:absolute;top:22px;font-size:11.5px;font-weight:800;color:var(--cd);white-space:nowrap;padding-left:16px;line-height:20px;z-index:4}
+.tbcbar{position:absolute;top:16px;height:28px;left:2%;right:2%;border-radius:15px;background:repeating-linear-gradient(135deg,var(--cl) 0 10px,#fff 10px 20px);border:2px dashed var(--cm);color:var(--cd);font-size:11px;font-weight:800;letter-spacing:1px;display:flex;align-items:center;padding:0 14px}
+.nodates{position:absolute;top:18px;left:8px;font-size:11px;color:#94A3B8;font-weight:700}
+.warn{display:inline-block;margin-left:5px;font-size:11px;color:#B7791F;cursor:help}
+
+/* edit mode */
+body.editmode .pbar,body.editmode .lbar{cursor:grab;touch-action:none}
+body.editmode .pbar:hover,body.editmode .lbar:hover{outline:2px solid var(--navy);outline-offset:1px}
+body.editmode .pbar.drag,body.editmode .lbar.drag{cursor:grabbing;outline:2px solid var(--navy);z-index:9}
+.hdl{position:absolute;top:0;bottom:0;width:10px;cursor:ew-resize;z-index:2}
+.hdl.l{left:-3px}.hdl.r{right:-3px}
+body:not(.editmode) .hdl{display:none}
+body.editmode .track.item{cursor:crosshair}
+body.editmode .track.item:hover{background:linear-gradient(180deg,rgba(196,154,44,.06) 0 46%,rgba(11,92,173,.05) 46% 100%)}
+.ghosttip{position:fixed;z-index:80;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;font-weight:700;padding:7px 11px;border-radius:10px;box-shadow:0 10px 24px rgba(0,0,0,.25);display:none;white-space:nowrap}
+.ghosttip b{color:#E9C46A}
+.addrow2{display:none;padding:6px 0 10px 58px;gap:8px}
+body.editmode .addrow2{display:flex}
+.addrow2 button,.addcamp{border:1.5px dashed #94A3B8;background:#fff;color:var(--navy);font-weight:800;font-size:12px;padding:6px 12px;border-radius:16px;cursor:pointer;font-family:inherit}
+.addrow2 button:hover,.addcamp:hover{border-color:var(--koc);color:var(--koc)}
+.addcamp{display:none;margin:14px 0 4px;width:100%;padding:12px;border-radius:14px;font-size:13.5px}
+body.editmode .addcamp{display:block}
+.editbar{position:sticky;top:0;z-index:30;display:none;align-items:center;gap:10px;flex-wrap:wrap;background:linear-gradient(120deg,var(--deep),var(--navy) 60%,var(--koc));color:#fff;border-radius:16px;padding:10px 14px;margin-bottom:14px;box-shadow:0 12px 28px -12px rgba(6,27,63,.6)}
+body.editmode .editbar{display:flex}
+.editbar .eb-t{font-size:13px;font-weight:700;line-height:1.3;margin-right:auto}
+.editbar .eb-t b{color:#9FD3FF}
+.editbar button{border:none;border-radius:20px;padding:8px 13px;font-weight:800;font-size:12.5px;font-family:inherit;cursor:pointer;background:rgba(255,255,255,.14);color:#fff}
+.editbar button:hover{background:rgba(255,255,255,.26)}
+.editbar button.pri{background:#fff;color:var(--navy)}
+.editbar button:disabled{opacity:.4;cursor:default}
+.editbar .dirty{font-size:12px;font-weight:800;color:#E9C46A}
+.editbar .badge{background:#E9C46A;color:var(--deep);border-radius:10px;padding:1px 7px;margin-left:4px;font-size:11px}
+body.editmode .name,body.editmode .ilabel{cursor:pointer}
+body.editmode .trow:hover .name .title,body.editmode .trow:hover .ilabel{text-decoration:underline;text-decoration-color:#CBD5E1;text-underline-offset:3px}
+.btn.edit.on{background:#E9C46A;border-color:#E9C46A;color:var(--deep)}
+
+/* approval chips */
+.apv.tosend{background:#FDECC8;color:#8A5A00}
+.apv.chg{background:#E8E4F6;color:#4C3F91}
+
+/* coming up */
+.upnext{margin:16px 48px 0;display:flex;gap:12px;overflow-x:auto;padding-bottom:4px}
+.upnext .uh{flex:0 0 auto;display:flex;flex-direction:column;justify-content:center;font-size:11px;font-weight:800;letter-spacing:2px;color:var(--navy);padding-right:4px}
+.upnext .uh small{font-size:10.5px;letter-spacing:0;font-weight:600;color:var(--grey)}
+.uc{flex:0 0 auto;background:#fff;border-radius:14px;padding:10px 14px;box-shadow:0 8px 20px rgba(10,42,94,.08);display:flex;align-items:center;gap:12px;min-width:220px;cursor:pointer}
+.uc .d{width:44px;height:44px;border-radius:12px;background:var(--cl);color:var(--cd);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;line-height:1}
+.uc .d b{font-size:17px}.uc .d small{font-size:9.5px;letter-spacing:1px;margin-top:2px}
+.uc .t b{display:block;font-size:12.5px}.uc .t small{font-size:11px;color:var(--grey)}
+
+/* side panel (item / campaign / people / approvals) */
+.panel{position:fixed;top:0;right:0;height:100%;width:440px;max-width:100%;background:#F8FAFC;z-index:46;transform:translateX(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1);box-shadow:-20px 0 50px rgba(6,27,63,.25);display:flex;flex-direction:column}
+.panel.on{transform:none}
+.ph2{background:linear-gradient(135deg,var(--cd,#0A2A5E),var(--c,#0B5CAD));color:#fff;padding:20px 22px 18px;position:relative}
+.ph2 small{font-size:10.5px;letter-spacing:2.5px;font-weight:800;opacity:.85}
+.ph2 input.big{width:100%;margin-top:6px;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.25);border-radius:10px;color:#fff;font-size:19px;font-weight:800;padding:7px 10px;font-family:inherit}
+.ph2 input.big:focus{outline:none;border-color:#fff;background:rgba(255,255,255,.2)}
+.ph2 .x{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;border:none;background:rgba(255,255,255,.2);color:#fff;font-size:18px;cursor:pointer}
+.pb2{flex:1;overflow:auto;padding:16px 18px 24px}
+.sec{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.sec h4{font-size:10.5px;letter-spacing:1.8px;font-weight:800;color:var(--grey);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.sec h4 .dot{width:10px;height:10px;border-radius:3px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.panel label{display:flex;flex-direction:column;gap:4px;font-size:10.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--grey)}
+.panel label.full{grid-column:1 / -1}
+.panel input,.panel select,.panel textarea{font-family:inherit;font-size:13.5px;font-weight:600;color:var(--ink);border:1.5px solid #D5DCE6;border-radius:9px;padding:8px 10px;background:#fff;text-transform:none;letter-spacing:0;width:100%}
+.panel input:focus,.panel select:focus,.panel textarea:focus{outline:none;border-color:var(--koc);box-shadow:0 0 0 3px rgba(11,92,173,.15)}
+.panel input[type=color]{padding:2px;height:36px}
+.panel input[type=range]{padding:0;border:none;accent-color:#C49A2C}
+.rg{display:flex;align-items:center;gap:10px}.rg output{font-size:14px;font-weight:800;color:#8A6A1C;min-width:42px;text-transform:none}
+.chk{flex-direction:row!important;align-items:center;gap:8px!important;text-transform:none!important;letter-spacing:0!important;font-size:12.5px!important;color:#334155!important;font-weight:700!important}
+.chk input{width:auto}
+.dur{font-size:11.5px;color:var(--grey);font-weight:600;margin-top:6px}
+.apbox{display:flex;flex-direction:column;gap:10px}
+.apnow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:#334155}
+.apbtns{display:flex;gap:8px;flex-wrap:wrap}
+.apbtns button,.pbtn{border:1.5px solid #D5DCE6;background:#fff;border-radius:20px;padding:8px 12px;font-weight:800;font-size:12.5px;font-family:inherit;cursor:pointer;color:var(--navy);display:inline-flex;align-items:center;gap:6px}
+.apbtns button.wa{background:#1F8F5A;border-color:#1F8F5A;color:#fff}
+.apbtns button.em{background:var(--navy);border-color:var(--navy);color:#fff}
+.apbtns button:disabled{opacity:.4;cursor:default}
+.hint2{font-size:11.5px;color:var(--grey);line-height:1.4}
+.danger2{border:none;background:none;color:#64748B;font-weight:700;font-size:12px;text-decoration:underline;cursor:pointer;font-family:inherit;margin-top:4px}
+.pf{padding:12px 18px;border-top:1px solid var(--line);background:#fff;display:flex;gap:8px;justify-content:flex-end}
+.pf button{border-radius:20px;padding:9px 16px;font-weight:800;font-size:13px;border:1.5px solid #CBD5E1;background:#fff;color:var(--navy);font-family:inherit;cursor:pointer}
+.pf button.pri{background:var(--navy);border-color:var(--navy);color:#fff}
+.person{display:grid;grid-template-columns:1.2fr 1fr 1.3fr 28px;gap:6px;margin-bottom:8px;align-items:center}
+.person input{font-size:12.5px;padding:7px 8px}
+.aprow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #EEF2F7}
+.aprow .t{flex:1;min-width:0}.aprow .t b{font-size:13px;display:block}.aprow .t small{font-size:11px;color:var(--grey)}
+.aprow .sw{width:10px;height:34px;border-radius:5px;flex:0 0 10px}
+.aprow button{border:none;border-radius:16px;padding:6px 10px;font-weight:800;font-size:11.5px;cursor:pointer;font-family:inherit}
+.aprow .wa{background:#1F8F5A;color:#fff}.aprow .em{background:var(--navy);color:#fff}.aprow .ok{background:#DDF1EA;color:#1D6B52}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,160%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:14px;font-size:13px;font-weight:700;z-index:95;transition:.3s;box-shadow:0 14px 34px rgba(0,0,0,.3);display:flex;gap:12px;align-items:center}
+.toast.on{transform:translate(-50%,0)}
+.toast button{border:none;background:#8CC4FF;color:var(--deep);font-weight:800;border-radius:14px;padding:5px 10px;cursor:pointer;font-family:inherit}
+
+@media (max-width:900px){
+  :root{--label:175px;--own:140px;--prod:96px}
+  .upnext{margin:12px 14px 0}
+  .ginner{min-width:1150px}
+  .thead .colh:first-child{position:sticky;left:0;z-index:9;background:#fff;align-self:stretch;display:flex;align-items:flex-end}
+  .panel{width:100%}
+  .editbar{position:sticky;top:0}
+}
+
+.pbar.sum,.lbar.sum{cursor:default!important;outline:none!important}
 </style>
 </head>
 <body>
-
 <div id="page">
 <header class="hero">
   <div class="ring" style="width:520px;height:520px;right:-140px;top:-240px"></div>
@@ -407,22 +537,20 @@ body.vlist #gcard{display:none} .listv{display:none} body.vlist .listv{display:g
     <div>
       <div class="kicker">Organizational Resilience Team · HSE Group · KOC</div>
       <h1>Awareness Campaigns <em>Roadmap</em></h1>
-      <div class="lead">November 2026 – March 2027 · production progress &amp; launch plan · click a campaign to expand · ⓘ for details</div>
+      <div class="lead" id="lead">Production &amp; launch plan · click a campaign to expand · ⓘ for details</div>
     </div>
     <div class="tiles">
-      <div class="tile t1"><small id="cdt">Every Second Matters launch</small><b id="cdn">–</b><em id="cdd"></em></div>
+      <div class="tile t1"><small id="cdt"></small><b id="cdn">–</b><em id="cdd"></em></div>
       <div class="tile t2"><small>Status as of</small><b id="asof" style="font-size:22px"></b></div>
     </div>
   </div>
 </header>
-
 <section class="kpis" id="kpis"></section>
-
+<section class="upnext noexport-empty" id="upnext"></section>
 <section class="port">
   <h3>Deliverables production<b id="ptot">0</b><small>deliverables across all campaigns</small></h3>
   <div><div class="stack" id="stack"></div><div class="skeys" id="skeys"></div><div class="apsum" id="apsum"></div></div>
 </section>
-
 <main class="wrap">
   <div class="toolbar">
     <h2>Campaign Timeline <span id="showing">Showing all campaigns</span><span class="live" id="live" style="display:none"></span></h2>
@@ -433,44 +561,49 @@ body.vlist #gcard{display:none} .listv{display:none} body.vlist .listv{display:g
       <button class="btn" onclick="exportPNG()">🖼 Image</button>
       <button class="btn" onclick="exportPDF()">⬇ PDF</button>
       <button class="btn" onclick="exportPPT()">📊 Evidence pack (PPT)</button>
-      <button class="btn edit" onclick="openEd()">✎ Edit</button>
+      <button class="btn edit" id="editBtn" onclick="toggleEdit()">✎ Edit</button>
     </div>
   </div>
-
+  <div class="editbar noexport" id="editbar">
+    <div class="eb-t"><b>Edit mode</b> · drag a bar to move it, drag its ends to change dates, drag on an empty row to draw one · click any name to edit it</div>
+    <span class="dirty" id="dirty"></span>
+    <button id="undoBtn" onclick="undo()" title="Undo (Ctrl+Z)">↶ Undo</button>
+    <button onclick="openApprovals()">📨 Approvals<span class="badge" id="apBadge">0</span></button>
+    <button onclick="openSettings()">👥 People &amp; settings</button>
+    <button class="pri" id="saveBtn" onclick="saveAll()">💾 Save</button>
+    <button onclick="toggleEdit()">Done</button>
+  </div>
   <div class="rhint noexport" id="rhint"><span class="ph" id="rhIcon"></span><span id="rhText"></span><button onclick="hideHint()" aria-label="Close">×</button></div>
   <div class="listv" id="listv"></div>
   <div class="card" id="gcard">
     <div class="gscroll"><div class="ginner">
-    <div class="g" id="months"><div></div><div></div></div>
-    <div class="g" id="weeks"></div>
-    <div class="chart" id="chart"></div>
+      <div class="chart" id="chart"></div>
+      <button class="addcamp noexport" onclick="addCamp()">＋ Add campaign</button>
     </div></div>
-
     <div class="legend">
       <span class="grp">PRODUCTION</span>
-      <span><i class="lg" style="background:linear-gradient(90deg,#C49A2C 60%,#EADFC2 60%)"></i>Deliverable progress %</span>
-      <span><i class="lg" style="background:repeating-linear-gradient(90deg,#E2E8F0 0 4px,transparent 4px 8px)"></i>Not reported</span>
+      <span><i class="lg" style="background:linear-gradient(90deg,#C49A2C 60%,#EADFC2 60%);height:9px"></i>Production dates · % done</span>
       <span class="grp" style="margin-left:18px">LAUNCH</span>
-      <span><i class="lg" style="background:linear-gradient(90deg,#0B5CAD,#4A86C5)"></i>Launch window (campaign colour)</span>
+      <span><i class="lg" style="background:linear-gradient(90deg,#0B5CAD,#4A86C5)"></i>Launch dates (campaign colour)</span>
       <span><i class="lg" style="background:#073B74"></i>Already launched</span>
       <span><i style="width:13px;height:13px;transform:rotate(45deg);background:#0A2A5E;display:inline-block;margin:0 4px"></i>Event</span>
       <span><i class="lg" style="background:repeating-linear-gradient(135deg,#E8EDF5 0 5px,#fff 5px 10px);border:1.5px dashed #94A3B8"></i>Dates TBC</span>
     </div>
-    <p class="note">Launch windows follow the ORT Campaign Content Plan; dates shown are KOC working weeks (Sun–Thu). Every Second Matters launch weeks within January are indicative. Production percentages, responsibles and approvals are updated by the ORT team; “—” means not yet reported.</p>
+    <p class="note">Each deliverable shows two bars: production (gold, with % completed) and launch (campaign colour). Production percentages, responsibles and approvals are updated by the ORT team; “—” means not yet reported.</p>
   </div>
 </main>
-
 </div><!-- /page -->
 <div class="lock" id="lock"><form><div class="lk">ORGANIZATIONAL RESILIENCE TEAM · KOC</div><h2>Awareness Campaigns <em>Roadmap</em></h2><p>This page is restricted. Enter the access password.</p>
   <input type="password" placeholder="Access password" autocomplete="current-password" required><label><input type="checkbox" checked> Remember on this device</label>
   <button type="submit">Open roadmap</button><div class="lmsg"></div></form></div>
 <div id="tip"></div>
+<div class="ghosttip" id="gtip"></div>
+<div class="toast" id="toast"></div>
 <div class="draftbar noexport" id="draftbar">You have unsaved edits from your last session. <button class="rs">Restore them</button><button class="ds">Discard</button></div>
 <div class="busy" id="busy"><div>Preparing export… please wait</div></div>
-<aside class="editor" id="editor"></aside>
-<div class="scrim" id="scrim" onclick="closeD()"></div>
+<div class="scrim" id="scrim" onclick="closeAll()"></div>
 <aside class="drawer" id="drawer"></aside>
-
+<aside class="panel" id="panel"></aside>
 <script>/* html-to-image (MIT) */
 !function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"function"==typeof define&&define.amd?define(["exports"],e):e((t="undefined"!=typeof globalThis?globalThis:t||self).htmlToImage={})}(this,(function(t){"use strict";function e(t,e,n,r){return new(n||(n=Promise))((function(i,o){function u(t){try{a(r.next(t))}catch(t){o(t)}}function c(t){try{a(r.throw(t))}catch(t){o(t)}}function a(t){var e;t.done?i(t.value):(e=t.value,e instanceof n?e:new n((function(t){t(e)}))).then(u,c)}a((r=r.apply(t,e||[])).next())}))}function n(t,e){var n,r,i,o,u={label:0,sent:function(){if(1&i[0])throw i[1];return i[1]},trys:[],ops:[]};return o={next:c(0),throw:c(1),return:c(2)},"function"==typeof Symbol&&(o[Symbol.iterator]=function(){return this}),o;function c(c){return function(a){return function(c){if(n)throw new TypeError("Generator is already executing.");for(;o&&(o=0,c[0]&&(u=0)),u;)try{if(n=1,r&&(i=2&c[0]?r.return:c[0]?r.throw||((i=r.return)&&i.call(r),0):r.next)&&!(i=i.call(r,c[1])).done)return i;switch(r=0,i&&(c=[2&c[0],i.value]),c[0]){case 0:case 1:i=c;break;case 4:return u.label++,{value:c[1],done:!1};case 5:u.label++,r=c[1],c=[0];continue;case 7:c=u.ops.pop(),u.trys.pop();continue;default:if(!(i=u.trys,(i=i.length>0&&i[i.length-1])||6!==c[0]&&2!==c[0])){u=0;continue}if(3===c[0]&&(!i||c[1]>i[0]&&c[1]<i[3])){u.label=c[1];break}if(6===c[0]&&u.label<i[1]){u.label=i[1],i=c;break}if(i&&u.label<i[2]){u.label=i[2],u.ops.push(c);break}i[2]&&u.ops.pop(),u.trys.pop();continue}c=e.call(t,u)}catch(t){c=[6,t],r=0}finally{n=i=0}if(5&c[0])throw c[1];return{value:c[0]?c[1]:void 0,done:!0}}([c,a])}}}var r,i=(r=0,function(){return r+=1,"u".concat("0000".concat((Math.random()*Math.pow(36,4)<<0).toString(36)).slice(-4)).concat(r)});function o(t){for(var e=[],n=0,r=t.length;n<r;n++)e.push(t[n]);return e}var u=null;function c(t){return void 0===t&&(t={}),u||(u=t.includeStyleProperties?t.includeStyleProperties:o(window.getComputedStyle(document.documentElement)))}function a(t,e){var n=(t.ownerDocument.defaultView||window).getComputedStyle(t).getPropertyValue(e);return n?parseFloat(n.replace("px","")):0}function s(t,e){void 0===e&&(e={});var n,r,i,o=e.width||(r=a(n=t,"border-left-width"),i=a(n,"border-right-width"),n.clientWidth+r+i),u=e.height||function(t){var e=a(t,"border-top-width"),n=a(t,"border-bottom-width");return t.clientHeight+e+n}(t);return{width:o,height:u}}var l=16384;function f(t,e){return void 0===e&&(e={}),t.toBlob?new Promise((function(n){t.toBlob(n,e.type?e.type:"image/png",e.quality?e.quality:1)})):new Promise((function(n){for(var r=window.atob(t.toDataURL(e.type?e.type:void 0,e.quality?e.quality:void 0).split(",")[1]),i=r.length,o=new Uint8Array(i),u=0;u<i;u+=1)o[u]=r.charCodeAt(u);n(new Blob([o],{type:e.type?e.type:"image/png"}))}))}function h(t){return new Promise((function(e,n){var r=new Image;r.onload=function(){r.decode().then((function(){requestAnimationFrame((function(){return e(r)}))}))},r.onerror=n,r.crossOrigin="anonymous",r.decoding="async",r.src=t}))}function d(t){return e(this,void 0,void 0,(function(){return n(this,(function(e){return[2,Promise.resolve().then((function(){return(new XMLSerializer).serializeToString(t)})).then(encodeURIComponent).then((function(t){return"data:image/svg+xml;charset=utf-8,".concat(t)}))]}))}))}function v(t,r,i){return e(this,void 0,void 0,(function(){var e,o,u;return n(this,(function(n){return e="http://www.w3.org/2000/svg",o=document.createElementNS(e,"svg"),u=document.createElementNS(e,"foreignObject"),o.setAttribute("width","".concat(r)),o.setAttribute("height","".concat(i)),o.setAttribute("viewBox","0 0 ".concat(r," ").concat(i)),u.setAttribute("width","100%"),u.setAttribute("height","100%"),u.setAttribute("x","0"),u.setAttribute("y","0"),u.setAttribute("externalResourcesRequired","true"),o.appendChild(u),u.appendChild(t),[2,d(o)]}))}))}var p=function(t,e){if(t instanceof e)return!0;var n=Object.getPrototypeOf(t);return null!==n&&(n.constructor.name===e.name||p(n,e))};function g(t,e,n,r){var i=".".concat(t,":").concat(e),o=n.cssText?function(t){var e=t.getPropertyValue("content");return"".concat(t.cssText," content: '").concat(e.replace(/'|"/g,""),"';")}(n):function(t,e){return c(e).map((function(e){var n=t.getPropertyValue(e),r=t.getPropertyPriority(e);return"".concat(e,": ").concat(n).concat(r?" !important":"",";")})).join(" ")}(n,r);return document.createTextNode("".concat(i,"{").concat(o,"}"))}function m(t,e,n,r){var o=window.getComputedStyle(t,n),u=o.getPropertyValue("content");if(""!==u&&"none"!==u){var c=i();try{e.className="".concat(e.className," ").concat(c)}catch(t){return}var a=document.createElement("style");a.appendChild(g(c,n,o,r)),e.appendChild(a)}}var w="application/font-woff",y="image/jpeg",b={woff:w,woff2:w,ttf:"application/font-truetype",eot:"application/vnd.ms-fontobject",png:"image/png",jpg:y,jpeg:y,gif:"image/gif",tiff:"image/tiff",svg:"image/svg+xml",webp:"image/webp"};function S(t){var e=function(t){var e=/\.([^./]*?)$/g.exec(t);return e?e[1]:""}(t).toLowerCase();return b[e]||""}function E(t){return-1!==t.search(/^(data:)/)}function x(t,e){return"data:".concat(e,";base64,").concat(t)}function C(t,r,i){return e(this,void 0,void 0,(function(){var e,o;return n(this,(function(n){switch(n.label){case 0:return[4,fetch(t,r)];case 1:if(404===(e=n.sent()).status)throw new Error('Resource "'.concat(e.url,'" not found'));return[4,e.blob()];case 2:return o=n.sent(),[2,new Promise((function(t,n){var r=new FileReader;r.onerror=n,r.onloadend=function(){try{t(i({res:e,result:r.result}))}catch(t){n(t)}},r.readAsDataURL(o)}))]}}))}))}var P={};function R(t,r,i){return e(this,void 0,void 0,(function(){var e,o,u,c,a;return n(this,(function(n){switch(n.label){case 0:if(e=function(t,e,n){var r=t.replace(/\?.*/,"");return n&&(r=t),/ttf|otf|eot|woff2?/i.test(r)&&(r=r.replace(/.*\//,"")),e?"[".concat(e,"]").concat(r):r}(t,r,i.includeQueryParams),null!=P[e])return[2,P[e]];i.cacheBust&&(t+=(/\?/.test(t)?"&":"?")+(new Date).getTime()),n.label=1;case 1:return n.trys.push([1,3,,4]),[4,C(t,i.fetchRequestInit,(function(t){var e=t.res,n=t.result;return r||(r=e.headers.get("Content-Type")||""),function(t){return t.split(/,/)[1]}(n)}))];case 2:return u=n.sent(),o=x(u,r),[3,4];case 3:return c=n.sent(),o=i.imagePlaceholder||"",a="Failed to fetch resource: ".concat(t),c&&(a="string"==typeof c?c:c.message),a&&console.warn(a),[3,4];case 4:return P[e]=o,[2,o]}}))}))}function T(t){return e(this,void 0,void 0,(function(){var e;return n(this,(function(n){return"data:,"===(e=t.toDataURL())?[2,t.cloneNode(!1)]:[2,h(e)]}))}))}function A(t,r){return e(this,void 0,void 0,(function(){var e,i,o,u;return n(this,(function(n){switch(n.label){case 0:return t.currentSrc?(e=document.createElement("canvas"),i=e.getContext("2d"),e.width=t.clientWidth,e.height=t.clientHeight,null==i||i.drawImage(t,0,0,e.width,e.height),[2,h(e.toDataURL())]):(o=t.poster,u=S(o),[4,R(o,u,r)]);case 1:return[2,h(n.sent())]}}))}))}function k(t,r){var i;return e(this,void 0,void 0,(function(){return n(this,(function(e){switch(e.label){case 0:return e.trys.push([0,3,,4]),(null===(i=null==t?void 0:t.contentDocument)||void 0===i?void 0:i.body)?[4,I(t.contentDocument.body,r,!0)]:[3,2];case 1:return[2,e.sent()];case 2:return[3,4];case 3:return e.sent(),[3,4];case 4:return[2,t.cloneNode(!1)]}}))}))}var L=function(t){return null!=t.tagName&&"SVG"===t.tagName.toUpperCase()};function N(t,e,n){return p(e,Element)&&(function(t,e,n){var r=e.style;if(r){var i=window.getComputedStyle(t);i.cssText?(r.cssText=i.cssText,r.transformOrigin=i.transformOrigin):c(n).forEach((function(n){var o=i.getPropertyValue(n);if("font-size"===n&&o.endsWith("px")){var u=Math.floor(parseFloat(o.substring(0,o.length-2)))-.1;o="".concat(u,"px")}p(t,HTMLIFrameElement)&&"display"===n&&"inline"===o&&(o="block"),"d"===n&&e.getAttribute("d")&&(o="path(".concat(e.getAttribute("d"),")")),r.setProperty(n,o,i.getPropertyPriority(n))}))}}(t,e,n),function(t,e,n){m(t,e,":before",n),m(t,e,":after",n)}(t,e,n),function(t,e){p(t,HTMLTextAreaElement)&&(e.innerHTML=t.value),p(t,HTMLInputElement)&&e.setAttribute("value",t.value)}(t,e),function(t,e){if(p(t,HTMLSelectElement)){var n=e,r=Array.from(n.children).find((function(e){return t.value===e.getAttribute("value")}));r&&r.setAttribute("selected","")}}(t,e)),e}function I(t,r,i){return e(this,void 0,void 0,(function(){return n(this,(function(u){return i||!r.filter||r.filter(t)?[2,Promise.resolve(t).then((function(t){return function(t,r){return e(this,void 0,void 0,(function(){return n(this,(function(e){return p(t,HTMLCanvasElement)?[2,T(t)]:p(t,HTMLVideoElement)?[2,A(t,r)]:p(t,HTMLIFrameElement)?[2,k(t,r)]:[2,t.cloneNode(L(t))]}))}))}(t,r)})).then((function(i){return function(t,r,i){var u,c;return e(this,void 0,void 0,(function(){var e;return n(this,(function(n){switch(n.label){case 0:return L(r)?[2,r]:(e=[],0===(e=null!=(a=t).tagName&&"SLOT"===a.tagName.toUpperCase()&&t.assignedNodes?o(t.assignedNodes()):p(t,HTMLIFrameElement)&&(null===(u=t.contentDocument)||void 0===u?void 0:u.body)?o(t.contentDocument.body.childNodes):o((null!==(c=t.shadowRoot)&&void 0!==c?c:t).childNodes)).length||p(t,HTMLVideoElement)?[2,r]:[4,e.reduce((function(t,e){return t.then((function(){return I(e,i)})).then((function(t){t&&r.appendChild(t)}))}),Promise.resolve())]);case 1:return n.sent(),[2,r]}var a}))}))}(t,i,r)})).then((function(e){return N(t,e,r)})).then((function(t){return function(t,r){return e(this,void 0,void 0,(function(){var e,i,o,u,c,a,s,l,f,h,d,v,p;return n(this,(function(n){switch(n.label){case 0:if(0===(e=t.querySelectorAll?t.querySelectorAll("use"):[]).length)return[2,t];i={},p=0,n.label=1;case 1:return p<e.length?(o=e[p],(u=o.getAttribute("xlink:href"))?(c=t.querySelector(u),a=document.querySelector(u),c||!a||i[u]?[3,3]:(s=i,l=u,[4,I(a,r,!0)])):[3,3]):[3,4];case 2:s[l]=n.sent(),n.label=3;case 3:return p++,[3,1];case 4:if((f=Object.values(i)).length){for(h="http://www.w3.org/1999/xhtml",(d=document.createElementNS(h,"svg")).setAttribute("xmlns",h),d.style.position="absolute",d.style.width="0",d.style.height="0",d.style.overflow="hidden",d.style.display="none",v=document.createElementNS(h,"defs"),d.appendChild(v),p=0;p<f.length;p++)v.appendChild(f[p]);t.appendChild(d)}return[2,t]}}))}))}(t,r)}))]:[2,null]}))}))}var D=/url\((['"]?)([^'"]+?)\1\)/g,H=/url\([^)]+\)\s*format\((["']?)([^"']+)\1\)/g,M=/src:\s*(?:url\([^)]+\)\s*format\([^)]+\)[,;]\s*)+/g;function F(t,r,i,o,u){return e(this,void 0,void 0,(function(){var e,c,a,s;return n(this,(function(n){switch(n.label){case 0:return n.trys.push([0,5,,6]),e=i?function(t,e){if(t.match(/^[a-z]+:\/\//i))return t;if(t.match(/^\/\//))return window.location.protocol+t;if(t.match(/^[a-z]+:/i))return t;var n=document.implementation.createHTMLDocument(),r=n.createElement("base"),i=n.createElement("a");return n.head.appendChild(r),n.body.appendChild(i),e&&(r.href=e),i.href=t,i.href}(r,i):r,c=S(r),a=void 0,u?[4,u(e)]:[3,2];case 1:return s=n.sent(),a=x(s,c),[3,4];case 2:return[4,R(e,c,o)];case 3:a=n.sent(),n.label=4;case 4:return[2,t.replace((l=r,f=l.replace(/([.*+?^${}()|\[\]\/\\])/g,"\\$1"),new RegExp("(url\\(['\"]?)(".concat(f,")(['\"]?\\))"),"g")),"$1".concat(a,"$3"))];case 5:return n.sent(),[3,6];case 6:return[2,t]}var l,f}))}))}function V(t){return-1!==t.search(D)}function q(t,r,i){return e(this,void 0,void 0,(function(){var e,o;return n(this,(function(n){return V(t)?(e=function(t,e){var n=e.preferredFontFormat;return n?t.replace(M,(function(t){for(;;){var e=H.exec(t)||[],r=e[0],i=e[2];if(!i)return"";if(i===n)return"src: ".concat(r,";")}})):t}(t,i),o=function(t){var e=[];return t.replace(D,(function(t,n,r){return e.push(r),t})),e.filter((function(t){return!E(t)}))}(e),[2,o.reduce((function(t,e){return t.then((function(t){return F(t,e,r,i)}))}),Promise.resolve(e))]):[2,t]}))}))}function U(t,r,i){var o;return e(this,void 0,void 0,(function(){var e,u;return n(this,(function(n){switch(n.label){case 0:return(e=null===(o=r.style)||void 0===o?void 0:o.getPropertyValue(t))?[4,q(e,null,i)]:[3,2];case 1:return u=n.sent(),r.style.setProperty(t,u,r.style.getPropertyPriority(t)),[2,!0];case 2:return[2,!1]}}))}))}function j(t,r){return e(this,void 0,void 0,(function(){var e,i;return n(this,(function(n){switch(n.label){case 0:return[4,U("background",t,r)];case 1:return n.sent()?[3,3]:[4,U("background-image",t,r)];case 2:n.sent(),n.label=3;case 3:return[4,U("mask",t,r)];case 4:return(i=n.sent())?[3,6]:[4,U("-webkit-mask",t,r)];case 5:i=n.sent(),n.label=6;case 6:return(e=i)?[3,8]:[4,U("mask-image",t,r)];case 7:e=n.sent(),n.label=8;case 8:return e?[3,10]:[4,U("-webkit-mask-image",t,r)];case 9:n.sent(),n.label=10;case 10:return[2]}}))}))}function O(t,r){return e(this,void 0,void 0,(function(){var e,i,o;return n(this,(function(n){switch(n.label){case 0:return(e=p(t,HTMLImageElement))&&!E(t.src)||p(t,SVGImageElement)&&!E(t.href.baseVal)?[4,R(i=e?t.src:t.href.baseVal,S(i),r)]:[2];case 1:return o=n.sent(),[4,new Promise((function(n,i){t.onload=n,t.onerror=r.onImageErrorHandler?function(){for(var t=[],e=0;e<arguments.length;e++)t[e]=arguments[e];try{n(r.onImageErrorHandler.apply(r,t))}catch(t){i(t)}}:i;var u=t;u.decode&&(u.decode=n),"lazy"===u.loading&&(u.loading="eager"),e?(t.srcset="",t.src=o):t.href.baseVal=o}))];case 2:return n.sent(),[2]}}))}))}function B(t,r){return e(this,void 0,void 0,(function(){var e,i;return n(this,(function(n){switch(n.label){case 0:return e=o(t.childNodes),i=e.map((function(t){return z(t,r)})),[4,Promise.all(i).then((function(){return t}))];case 1:return n.sent(),[2]}}))}))}function z(t,r){return e(this,void 0,void 0,(function(){return n(this,(function(e){switch(e.label){case 0:return p(t,Element)?[4,j(t,r)]:[3,4];case 1:return e.sent(),[4,O(t,r)];case 2:return e.sent(),[4,B(t,r)];case 3:e.sent(),e.label=4;case 4:return[2]}}))}))}var W={};function $(t){return e(this,void 0,void 0,(function(){var e,r;return n(this,(function(n){switch(n.label){case 0:return null!=(e=W[t])?[2,e]:[4,fetch(t)];case 1:return[4,n.sent().text()];case 2:return r=n.sent(),e={url:t,cssText:r},W[t]=e,[2,e]}}))}))}function G(t,r){return e(this,void 0,void 0,(function(){var i,o,u,c,a=this;return n(this,(function(s){return i=t.cssText,o=/url\(["']?([^"')]+)["']?\)/g,u=i.match(/url\([^)]+\)/g)||[],c=u.map((function(u){return e(a,void 0,void 0,(function(){var e;return n(this,(function(n){return(e=u.replace(o,"$1")).startsWith("https://")||(e=new URL(e,t.url).href),[2,C(e,r.fetchRequestInit,(function(t){var e=t.result;return i=i.replace(u,"url(".concat(e,")")),[u,e]}))]}))}))})),[2,Promise.all(c).then((function(){return i}))]}))}))}function _(t){if(null==t)return[];for(var e=[],n=t.replace(/(\/\*[\s\S]*?\*\/)/gi,""),r=new RegExp("((@.*?keyframes [\\s\\S]*?){([\\s\\S]*?}\\s*?)})","gi");;){if(null===(u=r.exec(n)))break;e.push(u[0])}n=n.replace(r,"");for(var i=/@import[\s\S]*?url\([^)]*\)[\s\S]*?;/gi,o=new RegExp("((\\s*?(?:\\/\\*[\\s\\S]*?\\*\\/)?\\s*?@media[\\s\\S]*?){([\\s\\S]*?)}\\s*?})|(([\\s\\S]*?){([\\s\\S]*?)})","gi");;){var u;if(null===(u=i.exec(n))){if(null===(u=o.exec(n)))break;i.lastIndex=o.lastIndex}else o.lastIndex=i.lastIndex;e.push(u[0])}return e}function J(t,r){return e(this,void 0,void 0,(function(){var e,i;return n(this,(function(n){return e=[],i=[],t.forEach((function(e){if("cssRules"in e)try{o(e.cssRules||[]).forEach((function(t,n){if(t.type===CSSRule.IMPORT_RULE){var o=n+1,u=$(t.href).then((function(t){return G(t,r)})).then((function(t){return _(t).forEach((function(t){try{e.insertRule(t,t.startsWith("@import")?o+=1:e.cssRules.length)}catch(e){console.error("Error inserting rule from remote css",{rule:t,error:e})}}))})).catch((function(t){console.error("Error loading remote css",t.toString())}));i.push(u)}}))}catch(o){var n=t.find((function(t){return null==t.href}))||document.styleSheets[0];null!=e.href&&i.push($(e.href).then((function(t){return G(t,r)})).then((function(t){return _(t).forEach((function(t){n.insertRule(t,n.cssRules.length)}))})).catch((function(t){console.error("Error loading remote stylesheet",t)}))),console.error("Error inlining remote css file",o)}})),[2,Promise.all(i).then((function(){return t.forEach((function(t){if("cssRules"in t)try{o(t.cssRules||[]).forEach((function(t){e.push(t)}))}catch(e){console.error("Error while reading CSS rules from ".concat(t.href),e)}})),e}))]}))}))}function Q(t){return t.filter((function(t){return t.type===CSSRule.FONT_FACE_RULE})).filter((function(t){return V(t.style.getPropertyValue("src"))}))}function X(t,r){return e(this,void 0,void 0,(function(){return n(this,(function(e){switch(e.label){case 0:if(null==t.ownerDocument)throw new Error("Provided element is not within a Document");return[4,J(o(t.ownerDocument.styleSheets),r)];case 1:return[2,Q(e.sent())]}}))}))}function K(t){return t.trim().replace(/["']/g,"")}function Y(t,r){return e(this,void 0,void 0,(function(){var e,i;return n(this,(function(n){switch(n.label){case 0:return[4,X(t,r)];case 1:return e=n.sent(),i=function(t){var e=new Set;return function t(n){(n.style.fontFamily||getComputedStyle(n).fontFamily).split(",").forEach((function(t){e.add(K(t))})),Array.from(n.children).forEach((function(e){e instanceof HTMLElement&&t(e)}))}(t),e}(t),[4,Promise.all(e.filter((function(t){return i.has(K(t.style.fontFamily))})).map((function(t){var e=t.parentStyleSheet?t.parentStyleSheet.href:null;return q(t.cssText,e,r)})))];case 2:return[2,n.sent().join("\n")]}}))}))}function Z(t,r){return e(this,void 0,void 0,(function(){var e,i,o,u,c;return n(this,(function(n){switch(n.label){case 0:return null==r.fontEmbedCSS?[3,1]:(i=r.fontEmbedCSS,[3,5]);case 1:return r.skipFonts?(o=null,[3,4]):[3,2];case 2:return[4,Y(t,r)];case 3:o=n.sent(),n.label=4;case 4:i=o,n.label=5;case 5:return(e=i)&&(u=document.createElement("style"),c=document.createTextNode(e),u.appendChild(c),t.firstChild?t.insertBefore(u,t.firstChild):t.appendChild(u)),[2]}}))}))}function tt(t,r){return void 0===r&&(r={}),e(this,void 0,void 0,(function(){var e,i,o,u;return n(this,(function(n){switch(n.label){case 0:return e=s(t,r),i=e.width,o=e.height,[4,I(t,r,!0)];case 1:return[4,Z(u=n.sent(),r)];case 2:return n.sent(),[4,z(u,r)];case 3:return n.sent(),function(t,e){var n=t.style;e.backgroundColor&&(n.backgroundColor=e.backgroundColor),e.width&&(n.width="".concat(e.width,"px")),e.height&&(n.height="".concat(e.height,"px"));var r=e.style;null!=r&&Object.keys(r).forEach((function(t){n[t]=r[t]}))}(u,r),[4,v(u,i,o)];case 4:return[2,n.sent()]}}))}))}function et(t,r){return void 0===r&&(r={}),e(this,void 0,void 0,(function(){var e,i,o,u,c,a,f,d,v;return n(this,(function(n){switch(n.label){case 0:return e=s(t,r),i=e.width,o=e.height,[4,tt(t,r)];case 1:return[4,h(n.sent())];case 2:return u=n.sent(),c=document.createElement("canvas"),a=c.getContext("2d"),f=r.pixelRatio||function(){var t,e;try{e=process}catch(t){}var n=e&&e.env?e.env.devicePixelRatio:null;return n&&(t=parseInt(n,10),Number.isNaN(t)&&(t=1)),t||window.devicePixelRatio||1}(),d=r.canvasWidth||i,v=r.canvasHeight||o,c.width=d*f,c.height=v*f,r.skipAutoScale||function(t){(t.width>l||t.height>l)&&(t.width>l&&t.height>l?t.width>t.height?(t.height*=l/t.width,t.width=l):(t.width*=l/t.height,t.height=l):t.width>l?(t.height*=l/t.width,t.width=l):(t.width*=l/t.height,t.height=l))}(c),c.style.width="".concat(d),c.style.height="".concat(v),r.backgroundColor&&(a.fillStyle=r.backgroundColor,a.fillRect(0,0,c.width,c.height)),a.drawImage(u,0,0,c.width,c.height),[2,c]}}))}))}t.getFontEmbedCSS=function(t,r){return void 0===r&&(r={}),e(this,void 0,void 0,(function(){return n(this,(function(e){return[2,Y(t,r)]}))}))},t.toBlob=function(t,r){return void 0===r&&(r={}),e(this,void 0,void 0,(function(){return n(this,(function(e){switch(e.label){case 0:return[4,et(t,r)];case 1:return[4,f(e.sent())];case 2:return[2,e.sent()]}}))}))},t.toCanvas=et,t.toJpeg=function(t,r){return void 0===r&&(r={}),e(this,void 0,void 0,(function(){return n(this,(function(e){switch(e.label){case 0:return[4,et(t,r)];case 1:return[2,e.sent().toDataURL("image/jpeg",r.quality||1)]}}))}))},t.toPixelData=function(t,r){return void 0===r&&(r={}),e(this,void 0,void 0,(function(){var e,i,o,u;return n(this,(function(n){switch(n.label){case 0:return e=s(t,r),i=e.width,o=e.height,[4,et(t,r)];case 1:return u=n.sent(),[2,u.getContext("2d").getImageData(0,0,i,o).data]}}))}))},t.toPng=function(t,r){return void 0===r&&(r={}),e(this,void 0,void 0,(function(){return n(this,(function(e){switch(e.label){case 0:return[4,et(t,r)];case 1:return[2,e.sent().toDataURL()]}}))}))},t.toSvg=tt}));
 //# sourceMappingURL=html-to-image.js.map
@@ -885,110 +1018,108 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 </script>
 <script>
 /* =====================================================================
-   DATA – easiest way to change it: click "✎ Edit" on the page, then
-   "Download updated file". (It can also be edited here by hand.)
+   ORT Awareness Campaigns Roadmap – v2
+   Data is edited from the page (✎ Edit). Dates are exact (YYYY-MM-DD).
    ===================================================================== */
 const PRISTINE = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
-let DATA = /*DATA-START*/{
-  "statusDate": "19 Nov 2026",
-  "today": "Nov W3",
-  "launchName": "Every Second Matters launch",
-  "launchDate": "2027-01-03",
-  "week1": {
-    "Nov": "2026-11-01",
-    "Dec": "2026-12-06",
-    "Jan": "2027-01-03",
-    "Feb": "2027-02-07",
-    "Mar": "2027-03-07"
-  },
-  "campaigns": []
-}/*DATA-END*/;
+let DATA = /*DATA-START*/{"version": 2, "statusDate": "19 Nov 2026", "launchName": "Every Second Matters launch", "launchDate": "2027-01-03", "sender": "Ofelia Gonzalez \u2013 ORT", "pageLink": "", "people": [], "campaigns": []}/*DATA-END*/;
 let ORIG_JSON = JSON.stringify(DATA);
-/* online mode (Netlify): set at boot when /api/data answers */
-let ONLINE=false, EDIT_PIN=null, VIEW_KEY='';
+let ONLINE=false, EDIT_PIN=null, VIEW_KEY='', EDIT=false, FILTER='all', OPEN=null, UNDO=[];
+try{EDIT_PIN=sessionStorage.getItem('ortPin')}catch(e){}
 try{VIEW_KEY=sessionStorage.getItem('ortView')||localStorage.getItem('ortView')||''}catch(e){}
 if(/^https?:/.test(location.protocol))document.body.classList.add('booting');
-try{EDIT_PIN=sessionStorage.getItem('ortPin')}catch(e){}
 
-/* ---------- constants & helpers ---------- */
-const STATUS = {done:{txt:"Delivered"},ready:{txt:"Ready to launch"},prog:{txt:"In production"},sched:{txt:"Scheduled"},tbc:{txt:"Dates TBC"}};
-const stOf=c=>c.statusText||STATUS[c.status].txt;
-const MONTHS=[["NOV",0,3,"#0A2A5E"],["DEC",3,4,"#123D7E"],["JAN",7,4,"#0B5CAD"],["FEB",11,4,"#2A6FB8"],["MAR",15,4,"#4A86C5"]];
-const OFF={Nov:-2,Dec:2,Jan:6,Feb:10,Mar:14};
-const W=s=>{const [m,w]=String(s).split(" W");return OFF[m]+(+w)};
-const col=i=>i+4;
+/* ---------- date helpers ---------- */
 const MS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-const WEEKSEQ=["Nov W2","Nov W3","Nov W4"].concat(...["Dec","Jan","Feb","Mar"].map(m=>[1,2,3,4].map(w=>m+" W"+w)));
-function wkStart(str){const [m,w]=str.split(" W");const d=new Date(DATA.week1[m]+"T00:00:00");d.setDate(d.getDate()+7*(w-1));return d}
-function wkEnd(str){const d=wkStart(str);d.setDate(d.getDate()+4);return d}
-const fd=d=>`${d.getDate()} ${MS[d.getMonth()]}`;
-function range(a,b){const s=wkStart(a),e=wkEnd(b);return s.getMonth()===e.getMonth()?`${s.getDate()}–${e.getDate()} ${MS[e.getMonth()]}`:`${fd(s)} – ${fd(e)}`}
+const MSL=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const DT=s=>new Date(s+"T00:00:00");
+const ISO=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const addD=(s,n)=>{const d=DT(s);d.setDate(d.getDate()+n);return ISO(d)};
+const dDiff=(a,b)=>Math.round((DT(b)-DT(a))/864e5);
+const TODAY=ISO(new Date());
+const fd=s=>{const d=DT(s);return `${d.getDate()} ${MS[d.getMonth()]}`};
+const fdy=s=>{const d=DT(s);return `${d.getDate()} ${MS[d.getMonth()]} ${d.getFullYear()}`};
+function rng(a,b){if(!a)return'';b=b||a;const s=DT(a),e=DT(b);if(a===b)return fd(a);return s.getMonth()===e.getMonth()&&s.getFullYear()===e.getFullYear()?`${s.getDate()}–${e.getDate()} ${MS[e.getMonth()]}`:`${fd(a)} – ${fd(b)}`}
+function rngY(a,b){if(!a)return'TBC';b=b||a;return a===b?fdy(a):(DT(a).getFullYear()===DT(b).getFullYear()?`${rng(a,b)} ${DT(b).getFullYear()}`:`${fdy(a)} – ${fdy(b)}`)}
+const nDays=(a,b)=>dDiff(a,b||a)+1;
+
+/* ---------- general helpers ---------- */
 const esc=t=>String(t??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
-function mix(hex,amt){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;
-  const t=amt>0?255:0,a=Math.abs(amt);r=Math.round(r+(t-r)*a);g=Math.round(g+(t-g)*a);b=Math.round(b+(t-b)*a);
-  return `rgb(${r},${g},${b})`}
+function mix(hex,amt){const n=parseInt(String(hex).slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;
+  const t=amt>0?255:0,a=Math.abs(amt);r=Math.round(r+(t-r)*a);g=Math.round(g+(t-g)*a);b=Math.round(b+(t-b)*a);return `rgb(${r},${g},${b})`}
 const vars=c=>`--c:${c.color};--c2:${mix(c.color,.3)};--cl:${mix(c.color,.88)};--cm:${mix(c.color,.55)};--cd:${mix(c.color,-.35)}`;
-const prodItems=c=>(c.items||[]).filter(i=>!i.event);
-function campProd(c){const all=prodItems(c);if(!all.some(i=>i.prod!=null))return null;return Math.round(all.reduce((a,i)=>a+(i.prod||0),0)/all.length)}
+const STATUS={done:{txt:"Delivered"},ready:{txt:"Ready to launch"},prog:{txt:"In production"},sched:{txt:"Scheduled"},tbc:{txt:"Dates TBC"}};
+const stOf=c=>c.statusText||(STATUS[c.status]||STATUS.sched).txt;
 const initials=n=>String(n).split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();
-const APV={approved:["ok","✓ Approved"],pending:["pend","⏳ Pending"],"":["","◇ Approver"]};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const deliv=c=>(c.items||[]).filter(i=>!i.event);
+function campProd(c){const all=deliv(c);if(!all.some(i=>i.prod!=null))return null;return Math.round(all.reduce((a,i)=>a+(i.prod||0),0)/all.length)}
+function span(c,k){let a=null,b=null;(c.items||[]).forEach(i=>{const f=i.event?(k==='l'?i.date:null):i[k+'From'],t=i.event?(k==='l'?i.date:null):(i[k+'To']||i[k+'From']);if(f&&(!a||f<a))a=f;if(t&&(!b||t>b))b=t});return a?[a,b]:null}
+function toast(msg,btn,fn,ms=4200){const t=document.getElementById('toast');t.innerHTML=esc(msg)+(btn?`<button>${esc(btn)}</button>`:'');if(btn)t.querySelector('button').onclick=()=>{t.classList.remove('on');fn()};t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),ms)}
+function busy(b){document.getElementById('busy').classList.toggle('on',b)}
+
+/* ---------- approvals ---------- */
+const APV={approved:["ok","✓ Approved"],pending:["pend","⏳ Awaiting approval"],tosend:["tosend","⚠ Needs approval"],changes:["chg","✎ Changes requested"],"":["","◇ Approver"]};
 function apvHTML(o){const k=o.approval||"";if(!o.approver&&!k)return "";const [cl,t]=APV[k]||APV[""];
-  return `<div class="apv ${cl}" title="${esc(t+(o.approver?' · '+o.approver:'')+(o.approvedOn?' · '+o.approvedOn:''))}">${t}${o.approver?` · ${esc(o.approver)}`:''}</div>`}
+  return `<div class="apv ${cl}" title="${esc(t+(o.approver?' · '+o.approver:'')+(o.approvedOn?' · '+fdy(o.approvedOn):'')+(o.requestedOn&&k==='pending'?' · requested '+fdy(o.requestedOn):''))}">${t}${o.approver?` · ${esc(o.approver)}`:''}</div>`}
 function ownHTML(o){
   if(!o.owner&&!o.approver&&!o.approval) return `<div class="own empty">—</div>`;
   return `<div class="own">${o.owner?`<div class="who"><span class="av">${esc(initials(o.owner))}</span><span class="nm" title="${esc(o.owner)}">${esc(o.owner)}</span></div>`:''}${apvHTML(o)}</div>`;
-}
-/* evidence */
-const evCount=x=>(x.evidence||[]).length;
-const isImg=e=>/^image\//.test(e.mime||'')&&!!(e.data||e.fileId);
-const evSrc=e=>e.data||('/api/file?id='+encodeURIComponent(e.fileId)+(VIEW_KEY?'&k='+encodeURIComponent(VIEW_KEY):''));
-const evIcon=e=>e.url?"🔗":/^image\//.test(e.mime||"")?"🖼":/pdf/.test(e.mime||"")?"📄":"📎";
-function clip(ci,n){return n?`<button class="clip noexport" title="Evidence" onclick="event.stopPropagation();openD(${ci},true)">📎 ${n}</button>`:""}
-function getPath(path){return path.split('.').reduce((o,k)=>o[k],DATA)}
-function dataToBlob(d){const [h,b]=d.split(',');const mime=h.match(/:(.*?);/)[1];const bin=atob(b);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:mime})}
-function openEv(ci,ii,ei){
-  const c=DATA.campaigns[ci],o=ii<0?c:c.items[ii],e=o.evidence[ei];
-  if(e.url){window.open(/^https?:|^file:|^mailto:/i.test(e.url)?e.url:'https://'+e.url,'_blank');return}
-  if(e.fileId){window.open(evSrc(e),'_blank');return}
-  const u=URL.createObjectURL(dataToBlob(e.data));
-  if(/^image\/|pdf/.test(e.mime)){const w=window.open(u,'_blank');if(w)return}
-  const a=document.createElement('a');a.href=u;a.download=e.name||e.title||'evidence';a.click();
 }
 function prodHTML(p){
   if(p==null) return `<div class="pr na"><div class="pb"></div><span>—</span></div>`;
   return `<div class="pr ${p>=100?'full':''}"><div class="pb"><i data-w="${p}"></i></div><span>${p>=100?'✓':p+'%'}</span></div>`;
 }
 
-/* ---------- rendering ---------- */
+/* ---------- evidence ---------- */
+const evCount=x=>(x.evidence||[]).length;
+const isImg=e=>/^image\//.test(e.mime||'')&&!!(e.data||e.fileId);
+const evSrc=e=>e.data||('/api/file?id='+encodeURIComponent(e.fileId)+(VIEW_KEY?'&k='+encodeURIComponent(VIEW_KEY):''));
+const evIcon=e=>e.url!==undefined?"🔗":/^image\//.test(e.mime||"")?"🖼":/pdf/.test(e.mime||"")?"📄":"📎";
+function clip(ci,n){return n?`<button class="clip noexport" title="Evidence" onclick="event.stopPropagation();openD(${ci},true)">📎 ${n}</button>`:""}
+function dataToBlob(d){const [h,b]=d.split(',');const mime=h.match(/:(.*?);/)[1];const bin=atob(b);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:mime})}
+const tgt=(ci,ii)=>ii<0?DATA.campaigns[ci]:DATA.campaigns[ci].items[ii];
+function openEv(ci,ii,ei){
+  const e=tgt(ci,ii).evidence[ei];
+  if(e.url!==undefined){if(e.url)window.open(/^https?:|^file:|^mailto:/i.test(e.url)?e.url:'https://'+e.url,'_blank');return}
+  if(e.fileId){window.open(evSrc(e),'_blank');return}
+  const u=URL.createObjectURL(dataToBlob(e.data));
+  if(/^image\/|pdf/.test(e.mime)){const w=window.open(u,'_blank');if(w)return}
+  const a=document.createElement('a');a.href=u;a.download=e.name||e.title||'evidence';a.click();
+}
+
+/* =====================================================================
+   TIMELINE SCALE
+   ===================================================================== */
+let T={s:'2026-11-01',n:151};
+function computeScale(){
+  let a='2026-11-01',b='2027-03-31';
+  const push=d=>{if(!d)return;if(d<a)a=d;if(d>b)b=d};
+  DATA.campaigns.forEach(c=>(c.items||[]).forEach(i=>{push(i.pFrom);push(i.pTo);push(i.lFrom);push(i.lTo);push(i.date)}));
+  const s=DT(a);s.setDate(1);const e=DT(b);e.setMonth(e.getMonth()+1,0);
+  T={s:ISO(s),e:ISO(e),n:dDiff(ISO(s),ISO(e))+1};
+}
+const X=d=>dDiff(T.s,d)/T.n*100;
+const Wd=(a,b)=>nDays(a,b)/T.n*100;
+let PXD=6; // px per day (updated each render)
+
+/* =====================================================================
+   RENDER
+   ===================================================================== */
 const chart=document.getElementById('chart');
-let CWpx=48, FILTER="all", OPEN=null;
-const tipAttr=(c,name,b,p,o)=>`data-tip="${encodeURIComponent(JSON.stringify({c:c.name,n:name,f:b.from,t:b.to,e:b.event,ty:b.type,p,ow:o&&o.owner,ap:o&&o.approver,as:o&&o.approval,ad:o&&o.approvedOn}))}"`;
-function barHTML(c,b,name,small,p,o){
-  const s=W(b.from),e=W(b.to),w=(e-s+1)*CWpx-30,px=t=>t.length*(small?6.9:7.8);
-  const dt=b.type==="tbc"?"":range(b.from,b.to), lb=esc(b.label);
-  let inner=lb,out="";
-  if(dt){ if(px(b.label+" · "+dt)<w) inner=`${lb}<span class="dt">· ${dt}</span>`;
-          else if(px(b.label)<w) out=`<span class="dt">${dt}</span>`;
-          else {inner="";out=`${lb} <span class="dt">· ${dt}</span>`;} }
-  else if(px(b.label)>=w){inner="";out=lb}
-  return `<div class="bar ${b.type} ${small?'small':''}" style="grid-column:${col(s)} / ${col(e)+1}" ${tipAttr(c,name,b,p,o)}>${inner}${out?`<span class="out">${out}</span>`:''}</div>`;
-}
-function evHTML(c,at,label,name,date,o){
-  const i=W(at);label=label?`${esc(label)} · ${esc(date||range(at,at))}`:"";
-  return `<div class="dia" style="grid-column:${col(i)}" ${tipAttr(c,name,{event:at},undefined,o)}></div>${label?`<div class="dtag" style="grid-column:${col(i)+1} / span 3">${label}</div>`:''}`;
-}
-
 function render(){
+  computeScale();
   const C=DATA.campaigns;
-  document.getElementById('asof').textContent=DATA.statusDate;
-  document.getElementById('cdt').textContent=DATA.launchName;
-  const d=Math.ceil((new Date(DATA.launchDate+"T00:00:00")-new Date())/864e5);
-  document.getElementById('cdn').innerHTML=(isNaN(d)?"–":d>0?d:"LIVE")+`<span>${d>0?'days to go':''}</span>`;
-  document.getElementById('cdd').textContent=isNaN(d)?"":"Go-live "+new Date(DATA.launchDate+"T00:00:00").toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
-
-  /* headers */
-  document.getElementById('months').innerHTML='<div></div><div></div><div></div>'+MONTHS.map(([m,o,n,c])=>`<div class="mo" style="grid-column:${col(o)} / span ${n};background:${c}">${m}</div>`).join('');
-  document.getElementById('weeks').innerHTML='<div class="colh">CAMPAIGN</div><div class="colh o">RESPONSIBLE · APPROVAL</div><div class="colh p">PRODUCTION</div>'+WEEKSEQ.map(w=>`<div class="wkl">${w.split(" ")[1]}<small>${fd(wkStart(w))}</small></div>`).join('');
+  document.getElementById('asof').textContent=DATA.statusDate||fdy(TODAY);
+  const sd=DT(T.s),ed=DT(T.e);
+  document.getElementById('lead').textContent=`${MSL[sd.getMonth()]} ${sd.getFullYear()} – ${MSL[ed.getMonth()]} ${ed.getFullYear()} · production & launch plan · click a campaign to expand · ⓘ for details`;
+  /* countdown */
+  const t1=document.querySelector('.tile.t1');
+  if(DATA.launchDate){t1.style.display='';document.getElementById('cdt').textContent=DATA.launchName||'Next launch';
+    const d=Math.ceil((DT(DATA.launchDate)-DT(TODAY))/864e5);
+    document.getElementById('cdn').innerHTML=(d>0?d:"LIVE")+`<span>${d>0?(d===1?'day to go':'days to go'):''}</span>`;
+    document.getElementById('cdd').textContent="Go-live "+fdy(DATA.launchDate);}
+  else t1.style.display='none';
 
   /* KPIs */
   const counts={all:C.length};C.forEach(c=>counts[c.status]=(counts[c.status]||0)+1);
@@ -997,63 +1128,532 @@ function render(){
   kp.innerHTML=K.map(([k,t,c,i])=>`<div class="kpi ${k===FILTER?'active':''}" data-f="${k}" style="--c:${c}"><div class="ico">${i}</div><div><b>${counts[k]||0}</b><small>${t}</small></div></div>`).join('');
   kp.querySelectorAll('.kpi').forEach(el=>el.onclick=()=>filter(el.dataset.f));
 
-  /* portfolio */
+  /* coming up (next 21 days) */
+  const lim=addD(TODAY,21),up=[];
+  C.forEach((c,ci)=>(c.items||[]).forEach(i=>{
+    if(i.event&&i.date>=TODAY&&i.date<=lim)up.push({ci,c,d:i.date,t:i.name,k:'Event'});
+    else if(!i.event&&!i.launched&&i.lFrom&&i.lFrom>=TODAY&&i.lFrom<=lim)up.push({ci,c,d:i.lFrom,t:i.name,k:'Launch'});
+  }));
+  up.sort((a,b)=>a.d<b.d?-1:1);
+  const un=document.getElementById('upnext');
+  un.style.display=up.length?'':'none';
+  un.innerHTML=up.length?`<div class="uh">COMING UP<small>next 3 weeks</small></div>`+up.slice(0,6).map(u=>{const d=DT(u.d);return `<div class="uc" style="${vars(u.c)}" onclick="focusCamp(${u.ci})"><div class="d"><b>${d.getDate()}</b><small>${MS[d.getMonth()].toUpperCase()}</small></div><div class="t"><b>${esc(u.t)}</b><small>${u.k} · ${esc(u.c.name)}</small></div></div>`}).join(''):'';
+
+  /* production portfolio + approvals */
   const PCAT=[["ready","Produced / ready","#C49A2C"],["wip","In production","#E3C877"],["na","Not reported","#CBD5E1"],["tbc","Dates TBC","#E2E8F0"]];
   const pc={ready:0,wip:0,na:0,tbc:0};
-  C.forEach(c=>{prodItems(c).forEach(i=>{i.prod==null?pc.na++:i.prod>=100?pc.ready++:pc.wip++});(c.pending||[]).forEach(p=>{if(!/to be defined/i.test(p))pc.tbc++})});
+  C.forEach(c=>{deliv(c).forEach(i=>{i.prod==null?pc.na++:i.prod>=100?pc.ready++:pc.wip++});(c.pending||[]).forEach(p=>{if(!/to be defined/i.test(p))pc.tbc++})});
   document.getElementById('ptot').textContent=Object.values(pc).reduce((a,b)=>a+b,0);
   document.getElementById('stack').innerHTML=PCAT.map(([k,,c])=>`<div data-g="${pc[k]}" style="background:${c}"></div>`).join('');
   document.getElementById('skeys').innerHTML=PCAT.filter(([k])=>pc[k]).map(([k,t,c])=>`<span><i style="background:${c}"></i>${t} <b>${pc[k]}</b></span>`).join('');
-  const all=[...C,...C.flatMap(c=>c.items||[])];const ao=all.filter(x=>x.approval==='approved').length,ap=all.filter(x=>x.approval==='pending').length;
-  document.getElementById('apsum').innerHTML=`<span>Approvals</span><span class="apv ok">✓ ${ao} approved</span><span class="apv pend">⏳ ${ap} pending</span>`;
   setTimeout(()=>document.querySelectorAll('#stack div').forEach(d=>d.style.flexGrow=d.dataset.g),60);
+  const all=[...C,...C.flatMap(c=>c.items||[])];const cnt=s=>all.filter(x=>x.approval===s).length;
+  document.getElementById('apsum').innerHTML=`<span>Approvals</span><span class="apv ok">✓ ${cnt('approved')} approved</span><span class="apv pend">⏳ ${cnt('pending')} awaiting</span>${cnt('tosend')+cnt('changes')?`<span class="apv tosend">⚠ ${cnt('tosend')+cnt('changes')} to follow up</span>`:''}`;
+  document.getElementById('apBadge').textContent=apQueue().length;
 
-  /* chart */
-  if(OPEN===null) OPEN=new Set(C.filter(c=>['ready','prog'].includes(c.status)).map(c=>c.name));
-  {const cs=getComputedStyle(document.documentElement);CWpx=(chart.clientWidth-['--label','--own','--prod'].reduce((a,v)=>a+parseFloat(cs.getPropertyValue(v)),0))/19;}
-  let html=`<div class="cols"><div class="np"></div><div class="np"></div><div class="np"></div>${Array.from({length:19},(_,i)=>`<div class="${[0,3,7,11,15].includes(i)?'ms':''}"></div>`).join('')}</div>`;
-  C.forEach((c,ix)=>{
-    const cp=campProd(c);
-    html+=`<div class="camp ${OPEN.has(c.name)?'open':''} ${FILTER!=='all'&&c.status!==FILTER?'hide':''}" data-s="${c.status}" data-n="${esc(c.name)}" style="${vars(c)};--d:${ix*.12}s">
-      <div class="row main" onclick="toggleCamp(this.parentElement)">
-        <div class="name"><div class="num">${ix+1}</div><div><div class="title">${esc(c.name)}${clip(ix,evCount(c)+(c.items||[]).reduce((a,i)=>a+evCount(i),0))}</div><span class="st"><i></i>${esc(stOf(c))}</span></div>
-          <div class="ctl noexport"><div class="chev">▶</div><button class="spot" title="Campaign details" onclick="event.stopPropagation();openD(${ix})">i</button></div></div>
+  renderChart();
+  renderList();
+  markDirty();
+}
+
+function renderChart(){
+  const C=DATA.campaigns;
+  if(OPEN===null) OPEN=new Set(C.filter(c=>['ready','prog'].includes(c.status)).map(c=>c.id));
+  const cs=getComputedStyle(document.documentElement);
+  const lead=['--label','--own','--prod'].reduce((a,v)=>a+parseFloat(cs.getPropertyValue(v)),0);
+  PXD=Math.max(1,(chart.clientWidth-lead))/T.n;
+  /* header */
+  let mo='',wk='',grid='',d=DT(T.s),k=0;
+  const MC=["#0A2A5E","#123D7E","#0B5CAD","#2A6FB8","#4A86C5","#1E4F8F"];
+  while(ISO(d)<=T.e){const f=ISO(d),l=DT(f);l.setMonth(l.getMonth()+1,0);const L=ISO(l)>T.e?T.e:ISO(l);
+    mo+=`<div class="m" style="left:calc(${X(f)}% + 2px);width:calc(${Wd(f,L)}% - 4px);background:${MC[k++%MC.length]}">${Wd(f,L)*PXD*T.n/100>70?MSL[d.getMonth()].toUpperCase()+(d.getMonth()===0||k===1?' '+d.getFullYear():''):MS[d.getMonth()].toUpperCase()}</div>`;
+    grid+=`<i class="mo" style="left:${X(f)}%"></i>`;d=DT(f);d.setMonth(d.getMonth()+1,1);}
+  d=DT(T.s);while(d.getDay()!==0)d.setDate(d.getDate()+1);
+  while(ISO(d)<=T.e){const s=ISO(d);if(d.getDate()!==1)grid+=`<i style="left:${X(s)}%"></i>`;
+    if(7*PXD>26&&X(s)>1.2&&X(s)<98.8)wk+=`<span style="left:${X(s)}%">${fd(s)}</span>`;d.setDate(d.getDate()+7);}
+  if(TODAY>=T.s&&TODAY<=T.e)grid+=`<div class="now" style="left:${(dDiff(T.s,TODAY)+.5)/T.n*100}%"><span>TODAY</span></div>`;
+
+  let h=`<div class="thead"><div class="colh">CAMPAIGN</div><div class="colh o">RESPONSIBLE · APPROVAL</div><div class="colh p">PRODUCTION</div><div><div class="mrow">${mo}</div><div class="wrow">${wk}</div></div></div>
+  <div class="gridl">${grid}</div>`;
+  C.forEach((c,ci)=>{
+    const cp=campProd(c),ps=span(c,'p'),ls=span(c,'l'),items=c.items||[];
+    const nev=evCount(c)+items.reduce((a,i)=>a+evCount(i),0);
+    const allL=deliv(c).length&&deliv(c).every(i=>i.launched);
+    let tr='';
+    if(!ps&&!ls) tr=`<div class="tbcbar">${c.status==='tbc'?'DATES TO BE CONFIRMED':'NO DATES YET'}</div>`;
+    else{
+      if(ps) tr+=barHTML(c,ps[0],ps[1],'p',{sum:true,prod:cp});
+      if(ls) tr+=barHTML(c,ls[0],ls[1],'l',{sum:true,launched:allL,label:allL?'✓ Launched':'Launch'});
+      items.filter(i=>i.event&&i.date).forEach(i=>tr+=`<div class="ev" style="left:${X(i.date)+50/T.n}%;top:6px;width:11px;height:11px;margin-left:-5px;border-width:2px" data-tipx="${esc(i.name+' · '+fdy(i.date))}"></div>`);
+    }
+    h+=`<div class="camp ${OPEN.has(c.id)?'open':''} ${FILTER!=='all'&&c.status!==FILTER?'hide':''}" data-ci="${ci}" style="${vars(c)};--d:${ci*.1}s">
+      <div class="trow main" onclick="rowClick(event,${ci})">
+        <div class="name"><div class="num">${ci+1}</div><div><div class="title">${esc(c.name)}${clip(ci,nev)}</div><span class="st"><i></i>${esc(stOf(c))}</span></div>
+          <div class="ctl noexport"><div class="chev">▶</div><button class="spot" title="Campaign details" onclick="event.stopPropagation();openD(${ci})">i</button></div></div>
         ${ownHTML(c)}
-        ${c.status==="tbc"&&!(c.items||[]).length?`<div class="pr na"><div class="pb"></div><span>TBC</span></div>`:prodHTML(cp)}
-        ${(c.bars||[]).map(b=>barHTML(c,b,c.name,false,cp,c)).join('')}
+        ${c.status==="tbc"&&!deliv(c).length?`<div class="pr na"><div class="pb"></div><span>TBC</span></div>`:prodHTML(cp)}
+        <div class="track sum">${tr}</div>
       </div>
       <div class="subs">
-        ${(c.items||[]).map(it=>`<div class="row item"><div class="ilabel">${esc(it.name)}${clip(ix,evCount(it))}${it.note?`<small>${esc(it.note)}</small>`:''}</div>${ownHTML(it)}${it.event?evHTML(c,it.event,it.label,it.name,it.date,it):prodHTML(it.prod)+barHTML(c,it,it.name,true,it.prod,it)}</div>`).join('')}
-        ${(c.pending||[]).length?`<div class="row item"><div class="ilabel">Deliverables<small>Dates to be confirmed</small></div><div class="chips">${c.pending.map(p=>`<span class="chip">${esc(p)}</span>`).join('')}</div></div>`:''}
+        ${items.map((it,ii)=>itemRow(c,ci,it,ii)).join('')}
+        ${(c.pending||[]).length?`<div class="trow"><div class="ilabel">Deliverables<small>Dates to be confirmed</small></div><div></div><div></div><div class="track"><div class="chips" style="padding:12px 6px">${c.pending.map(p=>`<span class="chip">${esc(p)}</span>`).join('')}</div></div></div>`:''}
+        <div class="addrow2 noexport"><button onclick="addItem(${ci},false)">＋ Deliverable</button><button onclick="addItem(${ci},true)">＋ Event</button></div>
       </div>
-    </div>${ix<C.length-1?`<div class="sep" ${FILTER!=='all'?'style="display:none"':''}></div>`:''}`;
+    </div>${ci<C.length-1?`<div class="sep" ${FILTER!=='all'?'style="display:none"':''}></div>`:''}`;
   });
-  chart.innerHTML=html;
-  renderList();
-  setTimeout(()=>document.querySelectorAll('#chart .pb i').forEach(i=>i.style.width=i.dataset.w+'%'),60);
-  overlays();
+  chart.innerHTML=h;
+  setTimeout(()=>document.querySelectorAll('#chart .pb i').forEach(i=>i.style.width=i.dataset.w+'%'),40);
 }
+function warnOf(it){
+  if(!EDIT||it.event)return'';
+  if(it.pTo&&it.lFrom&&it.lFrom<it.pTo)return `<span class="warn" title="Launch starts before production ends">⚠</span>`;
+  return'';
+}
+function itemRow(c,ci,it,ii){
+  let tr='';
+  if(it.event){
+    if(it.date)tr=`<div class="ev" data-ci="${ci}" data-ii="${ii}" data-k="e" style="left:${X(it.date)+50/T.n}%" data-tipx="${esc(it.name+' · '+fdy(it.date))}"></div><div class="evl" style="left:${X(it.date)+50/T.n}%">${esc(it.label||it.name)} · ${fd(it.date)}</div>`;
+    else tr=`<div class="nodates">${EDIT?'Click the name to set the date':'Date TBC'}</div>`;
+  } else {
+    if(it.pFrom)tr+=barHTML(c,it.pFrom,it.pTo,'p',{ci,ii,prod:it.prod});
+    if(it.lFrom)tr+=barHTML(c,it.lFrom,it.lTo,'l',{ci,ii,launched:it.launched,label:it.launched?'✓ Launched':(it.label||'Launch')});
+    if(!it.pFrom&&!it.lFrom)tr+=`<div class="nodates">${EDIT?'Drag here to draw dates ↔ (top: production · bottom: launch)':'Dates TBC'}</div>`;
+    else if(EDIT&&!it.pFrom)tr+=`<div class="nodates" style="top:5px;font-size:10px">drag to add production ↔</div>`;
+    else if(EDIT&&!it.lFrom)tr+=`<div class="nodates" style="top:28px;font-size:10px">drag to add launch ↔</div>`;
+  }
+  return `<div class="trow item" data-ci="${ci}" data-ii="${ii}">
+    <div class="ilabel" onclick="itemClick(${ci},${ii})">${esc(it.name)}${warnOf(it)}${clip(ci,evCount(it))}${it.note?`<small>${esc(it.note)}</small>`:''}</div>
+    ${ownHTML(it)}${it.event?'<div></div>':prodHTML(it.prod)}
+    <div class="track ${it.event?'':'item'}" data-ci="${ci}" data-ii="${ii}">${tr}</div></div>`;
+}
+function barHTML(c,a,b,k,o={}){
+  b=b||a;
+  const left=X(a),w=Wd(a,b),px=w/100*PXD*T.n;
+  const dates=rng(a,b);
+  const base=k==='p'?'Prod':o.label||'Launch';
+  const full=`${base} · ${dates}`,cw=k==='p'?5.6:6.6;
+  let inner='',out='';
+  if(full.length*cw<px-16)inner=`<span class="tx">${esc(full)}</span>`;
+  else if(base.length*cw<px-16){inner=`<span class="tx">${esc(base)}</span>`;out=`<span class="out">${dates}</span>`}
+  else out=`<span class="out">${esc(full)}</span>`;
+  const cls=k==='p'?`pbar ${o.prod>=100?'full':''}`:`lbar ${o.launched?'launched':''}`;
+  const fill=k==='p'?`<i style="width:${o.prod==null?0:o.prod}%"></i>`:'';
+  const tipx=`${k==='p'?'Production':'Launch'}: ${rngY(a,b)} (${nDays(a,b)} days)${k==='p'&&o.prod!=null?' · '+o.prod+'% done':''}`;
+  const data=o.sum?'':`data-ci="${o.ci}" data-ii="${o.ii}" data-k="${k}"`;
+  return `<div class="${cls} ${o.sum?'sum':''}" style="left:${left}%;width:${w}%" ${data} data-tipx="${esc(tipx)}">${fill}${inner}${out}${o.sum?'':'<span class="hdl l"></span><span class="hdl r"></span>'}</div>`;
+}
+
+/* ---------- list view ---------- */
 function renderList(){
   const C=DATA.campaigns;
   document.getElementById('listv').innerHTML=C.map((c,ix)=>{
-    const cp=campProd(c),b=(c.bars||[])[0];
-    const items=c.items||[];const nev=evCount(c)+items.reduce((a,i)=>a+evCount(i),0);
-    const nxt=items.map(i=>({n:i.name,w:i.event||i.from,t:i.type})).filter(i=>i.t!=="launched"&&W(i.w)>=W(DATA.today)).sort((a,b)=>W(a.w)-W(b.w))[0];
-    return `<div class="lc ${OPEN.has(c.name)?'open':''} ${FILTER!=='all'&&c.status!==FILTER?'hide':''}" style="${vars(c)}">
+    const cp=campProd(c),items=c.items||[],ps=span(c,'p'),ls=span(c,'l');
+    const nev=evCount(c)+items.reduce((a,i)=>a+evCount(i),0);
+    const nxt=items.map(i=>({n:i.name,d:i.event?i.date:i.lFrom,l:i.launched})).filter(i=>i.d&&!i.l&&i.d>=TODAY).sort((a,b)=>a.d<b.d?-1:1)[0];
+    return `<div class="lc ${OPEN&&OPEN.has(c.id)?'open':''} ${FILTER!=='all'&&c.status!==FILTER?'hide':''}" style="${vars(c)}">
       <div class="lch" onclick="this.parentElement.classList.toggle('open')"><div class="num">${ix+1}</div><div class="lct"><b>${esc(c.name)}${clip(ix,nev)}</b><span class="st"><i></i>${esc(stOf(c))}</span></div><button class="spot noexport" onclick="event.stopPropagation();openD(${ix})">i</button></div>
       <div class="lcm">
-        <div><small>${b&&b.type==='launched'?'LAUNCHED':'LAUNCH'}</small><b>${b&&b.type!=='tbc'?range(b.from,b.to):'Dates TBC'}</b></div>
-        <div><small>PRODUCTION</small>${c.status==="tbc"&&!items.length?'<b>TBC</b>':prodHTML(cp)}</div>
+        <div><small>PRODUCTION</small><b>${ps?rng(ps[0],ps[1]):'—'}</b>${c.status==="tbc"&&!deliv(c).length?'':prodHTML(cp)}</div>
+        <div><small>LAUNCH</small><b>${ls?rng(ls[0],ls[1]):'Dates TBC'}</b></div>
         <div class="w2"><small>RESPONSIBLE · APPROVAL</small>${ownHTML(c)}</div>
-        ${nxt?`<div class="w2"><small>NEXT</small><b>${esc(nxt.n)} · ${fd(wkStart(nxt.w))}</b></div>`:''}
+        ${nxt?`<div class="w2"><small>NEXT</small><b>${esc(nxt.n)} · ${fd(nxt.d)}</b></div>`:''}
       </div>
-      <div class="lcd">${items.map(i=>`<div class="li"><div><b>${esc(i.name)}${clip(ix,evCount(i))}</b>${i.note?`<small>${esc(i.note)}</small>`:''}</div><div class="ld">${i.event?'◆ '+esc(i.date||range(i.event,i.event)):(i.type==='launched'?'✓ ':'')+range(i.from,i.to)}</div>
-        ${i.event?'':`<div class="lx">${prodHTML(i.prod)}${ownHTML(i)}</div>`}</div>`).join('')}
+      <div class="lcd">${items.map(i=>`<div class="li"><div><b>${esc(i.name)}${clip(ix,evCount(i))}</b>${i.note?`<small>${esc(i.note)}</small>`:''}</div>
+        <div class="ld">${i.event?'◆ '+(i.date?fd(i.date):'TBC'):(i.launched?'✓ ':'')+(i.lFrom?rng(i.lFrom,i.lTo):'Launch TBC')}</div>
+        ${i.event?'':`<div class="lx"><div><small style="display:block;font-size:9.5px;font-weight:800;letter-spacing:1px;color:#94A3B8">PRODUCTION ${i.pFrom?'· '+rng(i.pFrom,i.pTo):''}</small>${prodHTML(i.prod)}</div>${ownHTML(i)}</div>`}</div>`).join('')}
         ${(c.pending||[]).map(p=>`<div class="li"><div><b>${esc(p)}</b><small>Dates to be confirmed</small></div><div class="ld">TBC</div></div>`).join('')}</div>
       ${items.length||(c.pending||[]).length?`<button class="lmore noexport" onclick="this.parentElement.classList.toggle('open')">Deliverables ▾</button>`:''}
     </div>`}).join('');
   setTimeout(()=>document.querySelectorAll('#listv .pb i').forEach(i=>i.style.width=i.dataset.w+'%'),60);
 }
+
+/* ---------- interactions ---------- */
+function rowClick(e,ci){
+  const c=DATA.campaigns[ci];
+  if(EDIT&&e.target.closest('.name')&&!e.target.closest('.ctl')){openCamp(ci);return}
+  if(e.target.closest('.lbar,.pbar,.ev')&&!EDIT){openD(ci);return}
+  const el=e.currentTarget.parentElement;el.classList.toggle('open');el.classList.contains('open')?OPEN.add(c.id):OPEN.delete(c.id);
+}
+function itemClick(ci,ii){if(EDIT)openItem(ci,ii);else openD(ci)}
+function focusCamp(ci){const c=DATA.campaigns[ci];OPEN.add(c.id);if(FILTER!=='all')FILTER='all';render();
+  setTimeout(()=>{const el=document.querySelector(`.camp[data-ci="${ci}"]`);if(el)el.scrollIntoView({behavior:'smooth',block:'center'})},50)}
+function filter(f){FILTER=f;document.getElementById('showing').textContent=f==='all'?'Showing all campaigns':'Filtered: '+STATUS[f].txt;
+  if(f!=='all')DATA.campaigns.filter(c=>c.status===f).forEach(c=>OPEN.add(c.id));render()}
+function toggleAll(o){DATA.campaigns.forEach(c=>o?OPEN.add(c.id):OPEN.delete(c.id));render()}
+let _rw=0;new ResizeObserver(()=>{const w=chart.clientWidth;if(Math.abs(w-_rw)>4){_rw=w;renderChart()}}).observe(chart);
+
+/* tooltip */
+const tip=document.getElementById('tip');
+document.addEventListener('mousemove',e=>{
+  if(DRG){tip.classList.remove('on');return}
+  const t=e.target.closest('[data-tipx]');
+  if(!t){tip.classList.remove('on');return}
+  const row=t.closest('[data-ci]');let head='';
+  if(row){const c=DATA.campaigns[+row.dataset.ci];const ii=t.dataset.ii??row.dataset.ii;head=ii!=null&&ii!==undefined&&c.items[+ii]?`<b>${esc(c.items[+ii].name)}</b><span style="opacity:.7">${esc(c.name)}</span><br>`:`<b>${esc(c.name)}</b>`}
+  tip.innerHTML=head+esc(t.dataset.tipx)+(EDIT&&t.dataset.k?'<br><span style="opacity:.65">drag to move · drag ends to resize · click to edit</span>':'');
+  tip.classList.add('on');tip.style.left=Math.min(e.clientX+16,innerWidth-300)+'px';tip.style.top=(e.clientY+18)+'px';
+});
+
+/* =====================================================================
+   DRAG & DROP (edit mode)
+   ===================================================================== */
+let DRG=null;
+const gtip=document.getElementById('gtip');
+function dayAt(track,clientX){const r=track.getBoundingClientRect();const i=Math.max(0,Math.min(T.n-1,Math.floor((clientX-r.left)/r.width*T.n)));return addD(T.s,i)}
+chart.addEventListener('pointerdown',e=>{
+  if(!EDIT||e.button>0)return;
+  const bar=e.target.closest('.pbar[data-k],.lbar[data-k],.ev[data-k]');
+  const track=e.target.closest('.track.item');
+  let ci,ii,k,mode,f0,t0;
+  if(bar){ci=+bar.dataset.ci;ii=+bar.dataset.ii;k=bar.dataset.k;const it=DATA.campaigns[ci].items[ii];
+    if(k==='e'){f0=t0=it.date;mode='M'}
+    else{f0=it[k+'From'];t0=it[k+'To']||f0;mode=e.target.classList.contains('hdl')?(e.target.classList.contains('l')?'L':'R'):'M'}}
+  else if(track){ci=+track.dataset.ci;ii=+track.dataset.ii;const it=DATA.campaigns[ci].items[ii];
+    const r=track.getBoundingClientRect();k=(e.clientY-r.top)<r.height*0.45?'p':'l';
+    if(it[k+'From']){k=k==='p'?'l':'p';if(it[k+'From'])return;}
+    f0=t0=dayAt(track,e.clientX);mode='N';}
+  else return;
+  e.preventDefault();
+  DRG={ci,ii,k,mode,x0:e.clientX,f0,t0,moved:false,pre:JSON.stringify(DATA),track:(bar||track).closest('.track'),el:bar};
+  if(mode==='N'){const it=DATA.campaigns[ci].items[ii];it[k+'From']=f0;it[k+'To']=t0;renderChart();
+    DRG.el=document.querySelector(`.track[data-ci="${ci}"][data-ii="${ii}"] [data-k="${k}"]`);DRG.track=DRG.el.closest('.track');DRG.mode='R';DRG.moved=true;DRG.isNew=true;}
+  try{chart.setPointerCapture(e.pointerId)}catch(_){}
+  if(DRG.el)DRG.el.classList.add('drag');
+  showG(e);
+});
+chart.addEventListener('pointermove',e=>{
+  if(!DRG)return;
+  const dx=e.clientX-DRG.x0;if(Math.abs(dx)>3)DRG.moved=true;
+  const dd=Math.round(dx/PXD);
+  const it=DATA.campaigns[DRG.ci].items[DRG.ii];
+  let f=DRG.f0,t=DRG.t0;
+  if(DRG.mode==='M'){f=addD(f,dd);t=addD(t,dd)}
+  else if(DRG.mode==='L'){f=addD(f,dd);if(f>t)f=t}
+  else if(DRG.mode==='R'){t=addD(t,dd);if(t<f)t=f}
+  if(DRG.k==='e'){it.date=f;if(DRG.el){DRG.el.style.left=(X(f)+50/T.n)+'%';const l=DRG.el.nextElementSibling;if(l&&l.classList.contains('evl')){l.style.left=DRG.el.style.left;l.textContent=`${it.label||it.name} · ${fd(f)}`}}}
+  else{it[DRG.k+'From']=f;it[DRG.k+'To']=t;if(DRG.el){DRG.el.style.left=X(f)+'%';DRG.el.style.width=Wd(f,t)+'%'}}
+  showG(e);
+});
+function showG(e){const it=DATA.campaigns[DRG.ci].items[DRG.ii];
+  const txt=DRG.k==='e'?`<b>Event</b> · ${fdy(it.date)}`:`<b>${DRG.k==='p'?'Production':'Launch'}</b> · ${rngY(it[DRG.k+'From'],it[DRG.k+'To'])} · ${nDays(it[DRG.k+'From'],it[DRG.k+'To'])} days`;
+  gtip.innerHTML=txt;gtip.style.display='block';gtip.style.left=Math.min(e.clientX+14,innerWidth-260)+'px';gtip.style.top=(e.clientY-44)+'px'}
+function endDrag(){
+  if(!DRG)return;const d=DRG;DRG=null;gtip.style.display='none';
+  if(d.el)d.el.classList.remove('drag');
+  if(!d.moved){openItem(d.ci,d.ii);return}
+  const it=DATA.campaigns[d.ci].items[d.ii];
+  if(JSON.stringify(DATA)===d.pre)return;
+  UNDO.push(d.pre);if(UNDO.length>60)UNDO.shift();
+  if((d.k==='l'||d.k==='e')&&['approved','pending'].includes(it.approval)){it.approval='tosend';
+    toast(`Launch dates changed – “${it.name}” needs approval again`,'Request now',()=>openItem(d.ci,d.ii,true),6000);}
+  changed();
+}
+chart.addEventListener('pointerup',endDrag);chart.addEventListener('pointercancel',endDrag);
+
+/* =====================================================================
+   CHANGES / UNDO / SAVE
+   ===================================================================== */
+const DRAFT_KEY="ortRoadmapDraftV2"+(/^https?:/.test(location.protocol)?'@'+location.host:'');
+function pushUndo(){UNDO.push(JSON.stringify(DATA));if(UNDO.length>60)UNDO.shift()}
+function changed(opts={}){render();saveDraft();if(opts.panel)refreshPanel()}
+function undo(){if(!UNDO.length){toast('Nothing to undo');return}DATA=JSON.parse(UNDO.pop());render();saveDraft();closePanel();toast('Undone')}
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&EDIT&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();undo()}
+  if(e.key==='Escape'){closeAll()}
+});
+const isDirty=()=>JSON.stringify(DATA)!==ORIG_JSON;
+function markDirty(){const d=document.getElementById('dirty');if(!d)return;d.textContent=isDirty()?'● Unsaved changes':'';document.getElementById('undoBtn').disabled=!UNDO.length}
+function saveDraft(){try{localStorage.setItem(DRAFT_KEY,JSON.stringify(DATA))}catch(e){}}
+function clearDraft(){try{localStorage.removeItem(DRAFT_KEY)}catch(e){}}
+async function saveAll(){
+  const prev=DATA.statusDate;DATA.statusDate=fdy(TODAY);
+  if(ONLINE){const ok=await saveOnline();if(!ok)DATA.statusDate=prev;}
+  else{downloadFile();ORIG_JSON=JSON.stringify(DATA);clearDraft();render();toast('Saved as a new file – that file is now your latest version',null,null,6000)}
+}
+function toggleEdit(){
+  if(EDIT&&isDirty()&&confirm('You have unsaved changes. Save them now?\n\n(Cancel = leave edit mode; changes stay on screen and in the draft)'))saveAll();
+  EDIT=!EDIT;document.body.classList.toggle('editmode',EDIT);
+  document.getElementById('editBtn').classList.toggle('on',EDIT);
+  document.getElementById('editBtn').textContent=EDIT?'✎ Editing…':'✎ Edit';
+  if(EDIT&&VIEW==='list')setView('timeline',true);
+  if(EDIT)toast('Edit mode: drag bars to change dates · click a name to edit details',null,null,5000);
+  closePanel();render();
+}
+function downloadFile(){
+  const json=JSON.stringify(DATA,null,1).replace(/</g,"\\u003c");
+  const out=PRISTINE.replace(/\/\*DATA-START\*\/[\s\S]*?\/\*DATA-END\*\//,()=>"/*DATA-START*/"+json+"/*DATA-END*/").replace(/<body class="[^"]*"/,'<body');
+  const blob=new Blob([out],{type:"text/html"});
+  const a=document.createElement('a');a.download=`ORT_Campaign_Roadmap_${TODAY}.html`;
+  a.href=URL.createObjectURL(blob);document.body.appendChild(a);a.click();a.remove();
+}
+
+/* =====================================================================
+   PANELS – item, campaign, people/settings, approvals
+   ===================================================================== */
+const PANEL=document.getElementById('panel');let PCTX=null;
+function openPanel(html,style,ctx){closeD();PANEL.setAttribute('style',style||'');PANEL.innerHTML=html;PANEL.classList.add('on');PCTX=ctx;
+  PANEL.querySelectorAll('input,select,textarea').forEach(el=>el.addEventListener('focus',()=>{if(!el._u){pushUndo();el._u=1}},{once:false}))}
+function closePanel(){PANEL.classList.remove('on');PCTX=null;if(!document.getElementById('drawer').classList.contains('on'))document.getElementById('scrim').classList.remove('on')}
+function closeAll(){closePanel();closeD()}
+function refreshPanel(){if(!PCTX)return;const s=PANEL.querySelector('.pb2')?.scrollTop||0;const c=PCTX;
+  if(c.t==='item')openItem(c.ci,c.ii);else if(c.t==='camp')openCamp(c.ci);else if(c.t==='set')openSettings();else if(c.t==='ap')openApprovals();
+  const b=PANEL.querySelector('.pb2');if(b)b.scrollTop=s}
+const peopleOpts=v=>`<option value="">—</option>${[...new Set([...(DATA.people||[]).map(p=>p.name),v].filter(Boolean))].map(n=>`<option ${n===v?'selected':''}>${esc(n)}</option>`).join('')}<option value="__new">＋ New person…</option>`;
+function newPerson(){const name=prompt('Name of the person:');if(!name)return null;
+  const phone=prompt(`WhatsApp number for ${name} (optional, e.g. 965 9xxx xxxx):`)||'';const email=prompt(`Email for ${name} (optional):`)||'';
+  DATA.people=DATA.people||[];DATA.people.push({name:name.trim(),phone:phone.trim(),email:email.trim()});return name.trim()}
+function bindFields(o,after){
+  PANEL.querySelectorAll('[data-f]').forEach(el=>{
+    const f=el.dataset.f,ev=(el.type==='checkbox'||el.tagName==='SELECT'||el.type==='date'||el.type==='color')?'change':'input';
+    el.addEventListener(ev,()=>{
+      let v=el.type==='checkbox'?el.checked:el.value;
+      if(el.tagName==='SELECT'&&v==='__new'){const n=newPerson();if(!n){el.value=o[f]||'';return}v=n;o[f]=v;changed();refreshPanel();return}
+      if(f==='prod'){v=+v;const o2=el.closest('.rg').querySelector('output');o2.textContent=v+'%';const nr=PANEL.querySelector('[data-x="nr"]');if(nr)nr.checked=false}
+      if(f==='pending')v=v.split('\n').map(x=>x.trim()).filter(Boolean);
+      if(v===''||v===false||(Array.isArray(v)&&!v.length))delete o[f];else o[f]=v;
+      after&&after(f,el);
+      changed();
+      if(f==='name'){const h=PANEL.querySelector('[data-title]');if(h)h.textContent=v}
+    });
+  });
+}
+function evSection(ci,ii){const o=tgt(ci,ii);
+  return `<div class="sec" id="evsec2"><h4>📎 EVIDENCE</h4>${(o.evidence||[]).map((e,ei)=>`<div class="evrow ${e.url!==undefined?'':'file'}"><span>${evIcon(e)}</span><input data-ev="${ei}" data-evk="title" value="${esc(e.title||'')}" placeholder="Title">${e.url!==undefined?`<input data-ev="${ei}" data-evk="url" value="${esc(e.url)}" placeholder="https://… (SharePoint / OneDrive / Teams)">`:`<span class="fn">${esc(e.name||'')} · ${Math.round((e.size||(e.data?e.data.length*.75:0))/1024)} KB</span>`}<button class="del" onclick="delEv(${ci},${ii},${ei})">🗑</button></div>`).join('')||'<div class="hint2" style="margin-bottom:8px">No evidence yet.</div>'}
+  <div class="evadd"><button onclick="addEvLink(${ci},${ii})">＋ Link</button><button onclick="attachEv(${ci},${ii})">＋ Attach file / photo</button></div></div>`}
+function bindEv(ci,ii){PANEL.querySelectorAll('[data-ev]').forEach(el=>el.addEventListener('input',()=>{tgt(ci,ii).evidence[+el.dataset.ev][el.dataset.evk]=el.value;saveDraft();renderChart()}))}
+function addEvLink(ci,ii){pushUndo();const o=tgt(ci,ii);o.evidence=o.evidence||[];o.evidence.push({title:"",url:""});changed({panel:1})}
+function delEv(ci,ii,ei){if(!confirm("Remove this evidence?"))return;pushUndo();const o=tgt(ci,ii);o.evidence.splice(ei,1);if(!o.evidence.length)delete o.evidence;changed({panel:1})}
+function attachEv(ci,ii){const f=document.createElement('input');f.type='file';f.accept='image/*,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx';
+  f.onchange=()=>{const file=f.files[0];if(file)attachFile(ci,ii,file)};f.click()}
+async function attachFile(ci,ii,file){
+  let data,mime=file.type||'application/octet-stream',name=file.name;
+  if(/^image\//.test(mime)&&!/gif|svg/.test(mime)){const img=new Image();img.src=URL.createObjectURL(file);await img.decode();
+    const k=Math.min(1,1600/Math.max(img.width,img.height));const cv=document.createElement('canvas');cv.width=img.width*k;cv.height=img.height*k;
+    cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);data=cv.toDataURL('image/jpeg',.8);mime='image/jpeg';}
+  else{if(!ONLINE&&file.size>3e6&&!confirm(`This file is ${(file.size/1e6).toFixed(1)} MB. Large files make the roadmap heavy to send. Attach anyway? (Tip: use a SharePoint link instead.)`))return;
+    data=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(file)});}
+  const o=tgt(ci,ii);const title=name.replace(/\.[^.]+$/,'');pushUndo();o.evidence=o.evidence||[];
+  if(ONLINE){const blob=dataToBlob(data);
+    if(blob.size>4e6){alert(`This file is ${(blob.size/1e6).toFixed(1)} MB. Online uploads are limited to 4 MB – please add it as a SharePoint/OneDrive link instead.`);return}
+    if(!(await ensurePin()))return;busy(true);
+    try{const r=await fetch('/api/file',{method:'POST',headers:{'content-type':mime,'x-edit-pin':EDIT_PIN,'x-file-name':encodeURIComponent(name)},body:blob});
+      if(r.status===403){EDIT_PIN=null;try{sessionStorage.removeItem('ortPin')}catch(e){};alert('Wrong edit PIN.');return}
+      if(!r.ok)throw new Error(await r.text());const {id}=await r.json();o.evidence.push({title,name,mime,fileId:id,size:blob.size});
+    }catch(err){alert('Upload failed: '+err.message);return}finally{busy(false)}}
+  else o.evidence.push({title,name,mime,data});
+  changed({panel:1});
+}
+
+/* ---- approval messages ---- */
+function person(n){return (DATA.people||[]).find(p=>p.name===n)||{name:n}}
+function waNum(p){let d=String(p||'').replace(/\D/g,'');if(d.length===8)d='965'+d;return d}
+function pageLink(){return DATA.pageLink||(/^https?:/.test(location.protocol)?location.origin+location.pathname:'')}
+function apMessage(ci,ii){
+  const c=DATA.campaigns[ci],list=ii<0?(c.items||[]):[c.items[ii]],o=tgt(ci,ii);
+  const to=o.approver||o.owner||(ii>=0?(c.approver||c.owner):'')||'';
+  const lines=list.map(it=>it.event?`• ${it.name}: ${it.date?fdy(it.date):'TBC'}`:`• ${it.name}\n   – Production: ${rngY(it.pFrom,it.pTo)}${it.prod!=null?` (${it.prod}% done)`:''}\n   – Launch: ${rngY(it.lFrom,it.lTo)}`).join('\n');
+  const link=pageLink();const resp=o.owner||c.owner;
+  const body=`Dear ${to?to.split(/\s+/)[0]:'colleague'},\n\nKindly review and approve the proposed dates for the ${c.name} awareness campaign${ii>=0?` – ${c.items[ii].name}`:''}:\n\n${lines}\n${resp?`\nResponsible: ${resp}\n`:''}\nPlease reply "Approved" or let us know any changes.${link?`\n\nRoadmap: ${link}`:''}\n\nThank you,\n${DATA.sender||'ORT Team'}`;
+  const subject=`Approval request – ${c.name}${ii>=0?': '+c.items[ii].name:''} (production & launch dates)`;
+  return {to,body,subject};
+}
+function sendAp(kind,ci,ii){
+  const m=apMessage(ci,ii),p=person(m.to);
+  if(kind==='wa'){const n=waNum(p.phone);window.open(`https://wa.me/${n}?text=${encodeURIComponent(m.body)}`,'_blank')}
+  else{const a=document.createElement('a');a.href=`mailto:${encodeURIComponent(p.email||'')}?subject=${encodeURIComponent(m.subject)}&body=${encodeURIComponent(m.body)}`;a.click()}
+  pushUndo();
+  const c=DATA.campaigns[ci],list=ii<0?[c,...(c.items||[])]:[c.items[ii]];
+  list.forEach(o=>{if(o.approval!=='approved'||ii>=0){o.approval='pending';o.requestedOn=TODAY;if(!o.approver&&m.to)o.approver=m.to}});
+  changed({panel:1});
+  toast(`${kind==='wa'?'WhatsApp':'Email'} opened for ${m.to||'the approver'} – marked “Awaiting approval”. When they reply, click ✓ Approved.`,null,null,7000);
+}
+function setAp(ci,ii,s){pushUndo();const c=DATA.campaigns[ci],list=ii<0?[c,...(c.items||[])]:[c.items[ii]];
+  list.forEach(o=>{o.approval=s;if(s==='approved')o.approvedOn=TODAY;else delete o.approvedOn});changed({panel:1})}
+function apSection(ci,ii){const o=tgt(ci,ii),c=DATA.campaigns[ci];const m=apMessage(ci,ii),p=person(m.to);
+  return `<div class="sec"><h4>📨 APPROVAL</h4><div class="apbox">
+    <div class="apnow">${apvHTML(o)||'<span class="hint2">No approver yet – choose one above.</span>'}${o.requestedOn&&o.approval==='pending'?`<span class="hint2">requested ${fdy(o.requestedOn)}</span>`:''}</div>
+    <div class="apbtns"><button class="wa" onclick="sendAp('wa',${ci},${ii})" ${m.to?'':'disabled'}>WhatsApp</button><button class="em" onclick="sendAp('em',${ci},${ii})" ${m.to?'':'disabled'}>Email</button>
+      <button onclick="setAp(${ci},${ii},'approved')">✓ Approved</button><button onclick="setAp(${ci},${ii},'changes')">✎ Changes</button></div>
+    <div class="hint2">${m.to?`Sends to <b>${esc(m.to)}</b>${p.phone?' · WhatsApp '+esc(p.phone):' · no WhatsApp number saved'}${p.email?' · '+esc(p.email):' · no email saved'}. The message already includes the production and launch dates${ii<0?' of every deliverable':''}.`:'Choose an approver (or responsible) to enable the buttons.'}</div>
+  </div></div>`}
+
+/* ---- item panel ---- */
+function openItem(ci,ii,focusAp){
+  const c=DATA.campaigns[ci],it=c.items[ii];if(!it)return;
+  const ev=!!it.event;
+  const html=`<div class="ph2"><button class="x" onclick="closePanel()">×</button><small>${esc(c.name)} · ${ev?'EVENT':'DELIVERABLE'}</small><input class="big" data-f="name" value="${esc(it.name)}"></div>
+  <div class="pb2">
+    ${ev?`<div class="sec"><h4><span class="dot" style="background:${c.color}"></span>EVENT DATE</h4><div class="f2"><label>Date<input type="date" data-f="date" value="${it.date||''}"></label><label>Label on chart<input data-f="label" value="${esc(it.label||'')}" placeholder="${esc(it.name)}"></label><label class="full">Note<input data-f="note" value="${esc(it.note||'')}"></label></div></div>`:
+    `<div class="sec"><h4><span class="dot" style="background:#C49A2C"></span>PRODUCTION</h4><div class="f2">
+      <label>From<input type="date" data-f="pFrom" value="${it.pFrom||''}"></label><label>To<input type="date" data-f="pTo" value="${it.pTo||''}"></label>
+      <label class="full">Progress<span class="rg"><input type="range" min="0" max="100" step="5" data-f="prod" value="${it.prod??0}"><output>${it.prod==null?'—':it.prod+'%'}</output></span></label>
+      <label class="chk"><input type="checkbox" data-x="nr" ${it.prod==null?'checked':''}> Progress not reported</label></div>
+      <div class="dur" id="pdur">${it.pFrom?nDays(it.pFrom,it.pTo)+' days':'Tip: you can also drag on the gold lane of the timeline'}</div></div>
+    <div class="sec"><h4><span class="dot" style="background:${c.color}"></span>LAUNCH</h4><div class="f2">
+      <label>From<input type="date" data-f="lFrom" value="${it.lFrom||''}"></label><label>To<input type="date" data-f="lTo" value="${it.lTo||''}"></label>
+      <label class="chk full"><input type="checkbox" data-f="launched" ${it.launched?'checked':''}> Already launched</label>
+      <label class="full">Note<input data-f="note" value="${esc(it.note||'')}" placeholder="e.g. Designer · QR code needed"></label></div>
+      <div class="dur" id="ldur">${it.lFrom?nDays(it.lFrom,it.lTo)+' days':''}${it.pTo&&it.lFrom&&it.lFrom<it.pTo?' · <b style="color:#B7791F">⚠ launch starts before production ends</b>':''}</div></div>`}
+    <div class="sec"><h4>👤 RESPONSIBLE &amp; APPROVER</h4><div class="f2">
+      <label>Responsible<select data-f="owner">${peopleOpts(it.owner)}</select></label><label>Approver<select data-f="approver">${peopleOpts(it.approver)}</select></label></div></div>
+    <div id="apsec">${apSection(ci,ii)}</div>
+    ${evSection(ci,ii)}
+    <button class="danger2" onclick="delItem(${ci},${ii})">Delete this ${ev?'event':'deliverable'}</button>
+  </div>
+  <div class="pf"><button onclick="closePanel()">Close</button></div>`;
+  openPanel(html,vars(c),{t:'item',ci,ii});
+  bindFields(it,(f,el)=>{
+    if(['pFrom','pTo','lFrom','lTo'].includes(f)){const k=f[0];
+      if(it[k+'From']&&!it[k+'To'])it[k+'To']=it[k+'From'];if(it[k+'To']&&!it[k+'From'])it[k+'From']=it[k+'To'];
+      if(it[k+'From']&&it[k+'To']<it[k+'From']){it[k+'To']=it[k+'From']}
+      PANEL.querySelector(`[data-f="${k}From"]`).value=it[k+'From']||'';PANEL.querySelector(`[data-f="${k}To"]`).value=it[k+'To']||'';
+      const du=PANEL.querySelector('#'+k+'dur');if(du)du.innerHTML=it[k+'From']?nDays(it[k+'From'],it[k+'To'])+' days':'';
+      if(k==='l'&&['approved','pending'].includes(it.approval)){it.approval='tosend';toast('Launch dates changed – approval needed again')}
+    }
+    if(f==='date'&&['approved','pending'].includes(it.approval))it.approval='tosend';
+    if(['owner','approver','approval','pFrom','pTo','lFrom','lTo','date','prod'].includes(f))setTimeout(()=>{const a=PANEL.querySelector('#apsec');if(a)a.innerHTML=apSection(ci,ii)},0);
+  });
+  const nr=PANEL.querySelector('[data-x="nr"]');
+  if(nr)nr.addEventListener('change',()=>{pushUndo();if(nr.checked){delete it.prod;PANEL.querySelector('.rg output').textContent='—'}else{it.prod=+PANEL.querySelector('[data-f="prod"]').value;PANEL.querySelector('.rg output').textContent=it.prod+'%'}changed()});
+  bindEv(ci,ii);
+  if(focusAp)setTimeout(()=>PANEL.querySelector('#apsec').scrollIntoView({behavior:'smooth'}),300);
+}
+function addItem(ci,ev){pushUndo();const c=DATA.campaigns[ci];c.items=c.items||[];
+  c.items.push(ev?{id:uid(),name:'Event',event:true}:{id:uid(),name:'New deliverable'});OPEN.add(c.id);changed();openItem(ci,c.items.length-1);
+  setTimeout(()=>{const i=PANEL.querySelector('input.big');i.focus();i.select()},350)}
+function delItem(ci,ii){if(!confirm('Delete this item?'))return;pushUndo();DATA.campaigns[ci].items.splice(ii,1);closePanel();changed()}
+
+/* ---- campaign panel ---- */
+function openCamp(ci){
+  const c=DATA.campaigns[ci];
+  const html=`<div class="ph2"><button class="x" onclick="closePanel()">×</button><small>CAMPAIGN ${ci+1}</small><input class="big" data-f="name" value="${esc(c.name)}"></div>
+  <div class="pb2">
+    <div class="sec"><h4>⚙ GENERAL</h4><div class="f2">
+      <label>Status<select data-f="status">${Object.entries(STATUS).map(([k,v])=>`<option value="${k}" ${k===c.status?'selected':''}>${v.txt}</option>`).join('')}</select></label>
+      <label>Colour<input type="color" data-f="color" value="${c.color}"></label>
+      <label class="full">Status label (optional)<input data-f="statusText" value="${esc(c.statusText||'')}" placeholder="e.g. Ready · Launch Jan"></label></div></div>
+    <div class="sec"><h4>👤 RESPONSIBLE &amp; APPROVER</h4><div class="f2">
+      <label>Responsible<select data-f="owner">${peopleOpts(c.owner)}</select></label><label>Approver<select data-f="approver">${peopleOpts(c.approver)}</select></label></div>
+      <div class="hint2" style="margin-top:8px">New deliverables are easier to fill if you set these at campaign level first.</div></div>
+    <div id="apsec">${apSection(ci,-1)}</div>
+    <div class="sec"><h4>📋 DELIVERABLES</h4>${(c.items||[]).map((it,ii)=>`<div class="aprow" style="cursor:pointer" onclick="openItem(${ci},${ii})"><span class="sw" style="background:${it.event?'#0A2A5E':c.color}"></span><div class="t"><b>${esc(it.name)}</b><small>${it.event?'Event · '+(it.date?fdy(it.date):'TBC'):`Prod ${it.pFrom?rng(it.pFrom,it.pTo):'—'} · Launch ${it.lFrom?rng(it.lFrom,it.lTo):'—'}`}</small></div>${apvHTML(it)}<span>›</span></div>`).join('')||'<div class="hint2">No deliverables yet.</div>'}
+      <div class="evadd" style="margin-top:10px"><button onclick="addItem(${ci},false)">＋ Deliverable</button><button onclick="addItem(${ci},true)">＋ Event</button></div>
+      <label class="full" style="margin-top:12px">Items without dates yet (one per line)<textarea rows="3" data-f="pending">${esc((c.pending||[]).join('\n'))}</textarea></label></div>
+    ${evSection(ci,-1)}
+    <button class="danger2" onclick="delCamp(${ci})">Delete this campaign</button>
+  </div><div class="pf"><button onclick="closePanel()">Close</button></div>`;
+  openPanel(html,vars(c),{t:'camp',ci});
+  bindFields(c,(f)=>{
+    if(f==='owner'||f==='approver'){(c.items||[]).forEach(it=>{if(!it[f])it[f]=c[f]});}
+    if(['owner','approver','status'].includes(f))setTimeout(()=>{const a=PANEL.querySelector('#apsec');if(a)a.innerHTML=apSection(ci,-1)},0);
+    if(f==='color')PANEL.setAttribute('style',vars(c));
+  });
+  bindEv(ci,-1);
+}
+function addCamp(){pushUndo();const c={id:uid(),name:'NEW CAMPAIGN',color:'#4A86C5',status:'sched',items:[]};DATA.campaigns.push(c);OPEN.add(c.id);changed();openCamp(DATA.campaigns.length-1);
+  setTimeout(()=>{const i=PANEL.querySelector('input.big');i.focus();i.select()},350)}
+function delCamp(ci){if(!confirm(`Delete campaign "${DATA.campaigns[ci].name}" and all its deliverables?`))return;pushUndo();DATA.campaigns.splice(ci,1);closePanel();changed()}
+
+/* ---- people & settings ---- */
+function openSettings(){
+  const P=DATA.people||[];
+  const html=`<div class="ph2" style="--c:#0B5CAD;--cd:#061B3F"><button class="x" onclick="closePanel()">×</button><small>SETTINGS</small><div style="font-size:20px;font-weight:800;margin-top:4px">People &amp; settings</div></div>
+  <div class="pb2">
+    <div class="sec"><h4>👥 PEOPLE (responsibles &amp; approvers)</h4>
+      <div class="person" style="font-size:10px;font-weight:800;color:#94A3B8;letter-spacing:1px"><span>NAME</span><span>WHATSAPP</span><span>EMAIL</span><span></span></div>
+      ${P.map((p,i)=>`<div class="person"><input data-p="${i}" data-pk="name" value="${esc(p.name)}"><input data-p="${i}" data-pk="phone" value="${esc(p.phone||'')}" placeholder="965…"><input data-p="${i}" data-pk="email" value="${esc(p.email||'')}" placeholder="name@kockw.com"><button class="del" onclick="delPerson(${i})">🗑</button></div>`).join('')}
+      <div class="evadd"><button onclick="addPerson()">＋ Add person</button></div>
+      <div class="hint2" style="margin-top:8px">Saved once, then chosen from a list everywhere. Kuwait numbers can be typed with 8 digits – 965 is added automatically.</div></div>
+    <div class="sec"><h4>✉ APPROVAL MESSAGES</h4><div class="f2">
+      <label class="full">Signature<input data-g="sender" value="${esc(DATA.sender||'')}" placeholder="Your name – ORT"></label>
+      <label class="full">Roadmap link included in messages<input data-g="pageLink" value="${esc(DATA.pageLink||'')}" placeholder="${esc(pageLink()||'https://ortcampaignsplan.netlify.app')}"></label></div></div>
+    <div class="sec"><h4>⏱ COUNTDOWN IN HEADER</h4><div class="f2">
+      <label>Title<input data-g="launchName" value="${esc(DATA.launchName||'')}"></label><label>Date<input type="date" data-g="launchDate" value="${DATA.launchDate||''}"></label></div></div>
+    <div class="sec"><h4>⇪ IMPORT</h4><div class="hint2" style="margin-bottom:8px">Bring in the data from a previous roadmap file (older versions are converted automatically).</div>
+      <div class="evadd"><button onclick="importFile()">Import from a roadmap file…</button></div></div>
+    <div class="sec"><h4>↺ DISCARD</h4><div class="evadd"><button onclick="discardAll()">Discard all unsaved changes</button></div></div>
+  </div><div class="pf"><button onclick="closePanel()">Close</button></div>`;
+  openPanel(html,'',{t:'set'});
+  PANEL.querySelectorAll('[data-p]').forEach(el=>el.addEventListener('input',()=>{const p=DATA.people[+el.dataset.p],old=p.name;p[el.dataset.pk]=el.value;
+    if(el.dataset.pk==='name'){DATA.campaigns.forEach(c=>[c,...(c.items||[])].forEach(o=>{if(o.owner===old)o.owner=el.value;if(o.approver===old)o.approver=el.value}))}
+    saveDraft();render()}));
+  PANEL.querySelectorAll('[data-g]').forEach(el=>el.addEventListener(el.type==='date'?'change':'input',()=>{if(el.value)DATA[el.dataset.g]=el.value;else delete DATA[el.dataset.g];saveDraft();render()}));
+}
+function addPerson(){const n=newPerson();if(n){changed({panel:1})}}
+function delPerson(i){if(!confirm('Remove this person from the list? (Existing assignments keep the name.)'))return;pushUndo();DATA.people.splice(i,1);changed({panel:1})}
+function discardAll(){if(!confirm('Discard every change since the last save?'))return;DATA=JSON.parse(ORIG_JSON);UNDO=[];clearDraft();closePanel();render()}
+function importFile(){const f=document.createElement('input');f.type='file';f.accept='.html,.htm,.json';
+  f.onchange=async()=>{const file=f.files[0];if(!file)return;const t=await file.text();
+    try{const m=t.match(/\/\*DATA-START\*\/([\s\S]*?)\/\*DATA-END\*\//);const d=JSON.parse(m?m[1]:t);
+      pushUndo();DATA=d.version===2?d:migrateV1(d);if(!DATA.sender)DATA.sender='Ofelia Gonzalez – ORT';changed();closePanel();toast('Data imported – review it and click Save');}
+    catch(e){alert('Could not read roadmap data from that file.')}};f.click()}
+
+/* ---- approvals center ---- */
+function apQueue(){const q=[];DATA.campaigns.forEach((c,ci)=>(c.items||[]).forEach((it,ii)=>{
+  if(['tosend','pending','changes'].includes(it.approval)||(it.approver&&!it.approval))q.push({ci,ii,c,it})}));return q}
+function openApprovals(){
+  const q=apQueue(),order={tosend:0,changes:1,'':2,pending:3};q.sort((a,b)=>(order[a.it.approval||'']??9)-(order[b.it.approval||'']??9));
+  const html=`<div class="ph2" style="--c:#0B5CAD;--cd:#061B3F"><button class="x" onclick="closePanel()">×</button><small>APPROVALS</small><div style="font-size:20px;font-weight:800;margin-top:4px">${q.length} item(s) to follow up</div></div>
+  <div class="pb2"><div class="sec">${q.map(({ci,ii,c,it})=>`<div class="aprow"><span class="sw" style="background:${c.color}"></span><div class="t" style="cursor:pointer" onclick="openItem(${ci},${ii})"><b>${esc(it.name)}</b><small>${esc(c.name)} · Launch ${it.lFrom?rng(it.lFrom,it.lTo):it.date?fd(it.date):'TBC'}</small>${apvHTML(it)}</div>
+    <button class="wa" onclick="sendAp('wa',${ci},${ii})">WA</button><button class="em" onclick="sendAp('em',${ci},${ii})">✉</button><button class="ok" onclick="setAp(${ci},${ii},'approved')">✓</button></div>`).join('')||'<div class="hint2">Nothing pending. Set an approver on a deliverable to request approval.</div>'}</div>
+  <div class="hint2">WA = WhatsApp message with the dates already written · ✉ = email · ✓ = mark approved when they reply.</div></div>
+  <div class="pf"><button onclick="closePanel()">Close</button></div>`;
+  openPanel(html,'',{t:'ap'});
+}
+
+/* =====================================================================
+   DETAILS DRAWER (view mode)
+   ===================================================================== */
+function ring(p,color,track){const R=30,C=2*Math.PI*R;
+  return `<svg width="74" height="74" viewBox="0 0 74 74"><circle cx="37" cy="37" r="${R}" fill="none" stroke="${track}" stroke-width="9"/>
+  <circle class="arc" cx="37" cy="37" r="${R}" fill="none" stroke="${color}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-o="${C*(1-(p||0)/100)}" transform="rotate(-90 37 37)" style="transition:stroke-dashoffset 1s ease"/>
+  <text x="37" y="42" text-anchor="middle" font-size="15" font-weight="800" fill="#0F172A">${p==null?'—':p+'%'}</text></svg>`}
+function openD(ix,toEv){
+  closePanel();
+  const c=DATA.campaigns[ix],items=c.items||[],cp=campProd(c);
+  const L=deliv(c),ln=L.filter(i=>i.launched).length,lp=L.length?Math.round(ln/L.length*100):null;
+  const up=items.map(i=>({n:i.name,d:i.event?i.date:i.lFrom,l:i.launched})).filter(i=>i.d&&!i.l&&i.d>=TODAY).sort((a,b)=>a.d<b.d?-1:1)[0];
+  const list=items.map(i=>`<div class="dli"><div><b>${esc(i.name)}</b><small>${esc(i.note||(i.event?'Event':''))}</small>${i.owner||i.approver||i.approval?`<span class="ow">${i.owner?'👤 '+esc(i.owner):''} ${apvHTML(i)}</span>`:''}${i.event?'':`<small style="display:block;color:#8A6A1C;font-weight:700">Prod ${i.pFrom?rng(i.pFrom,i.pTo):'—'}</small>`}</div>${i.event?'<div></div>':prodHTML(i.prod)}<div class="w">${i.event?'◆ '+(i.date?fd(i.date):'TBC'):(i.launched?'✓ ':'')+(i.lFrom?rng(i.lFrom,i.lTo):'TBC')}</div></div>`).join('')
+     +(c.pending||[]).map(p=>`<div class="dli"><div><b>${esc(p)}</b><small>Dates to be confirmed</small></div><div></div><div class="w">TBC</div></div>`).join('');
+  const evs=[...(c.evidence||[]).map((e,ei)=>({e,ii:-1,ei,from:'Campaign'})),...items.flatMap((it,ii)=>(it.evidence||[]).map((e,ei)=>({e,ii,ei,from:it.name})))];
+  const dr=document.getElementById('drawer');dr.setAttribute('style',vars(c));
+  dr.innerHTML=`<div class="dh"><button class="x" onclick="closeD()">×</button><small>CAMPAIGN ${ix+1} OF ${DATA.campaigns.length}</small><h3>${esc(c.name)}</h3><span class="st"><i></i>${esc(stOf(c))}</span>${c.owner||c.approver||c.approval?`<div class="who">${c.owner?`<span class="av">${esc(initials(c.owner))}</span><span class="nm">Responsible: ${esc(c.owner)}</span>`:''}${apvHTML(c)}</div>`:''}</div>
+  <div class="db">
+    <div class="duo">
+      <div class="box p">${ring(cp,"#C49A2C","#EADFC2")}<div><small>PRODUCTION</small><b>${cp==null?'Not reported yet':cp>=100?'All material ready':'In production'}</b></div></div>
+      <div class="box l">${ring(lp,c.color,mix(c.color,.75))}<div><small>LAUNCHED</small><b>${L.length?`${ln} of ${L.length} deliverables`:'Dates TBC'}</b></div></div>
+    </div>
+    ${up?`<div class="box l" style="margin-bottom:18px"><span style="width:14px;height:14px;transform:rotate(45deg);background:${c.color};display:inline-block;margin:0 6px"></span><div><small>NEXT LAUNCH / MILESTONE</small><b>${esc(up.n)} · ${fdy(up.d)}</b></div></div>`:''}
+    <div class="dl"><h4><span>DELIVERABLE</span><span>PRODUCTION · LAUNCH</span></h4>${list}</div>
+    <div class="dl" id="evsec" style="margin-top:22px"><h4><span>EVIDENCE</span><span>${evs.length} item(s)</span></h4>
+      ${evs.length?evs.map(v=>`<button class="evr" onclick="openEv(${ix},${v.ii},${v.ei})">${isImg(v.e)?`<img class="evthumb" src="${evSrc(v.e)}" alt="">`:`<span class="evi">${evIcon(v.e)}</span>`}<div><b>${esc(v.e.title||v.e.name||'Evidence')}</b><small>${esc(v.from)} · ${v.e.url!==undefined?'Link':esc((v.e.mime||'file').split('/').pop().toUpperCase())}</small></div><span class="go">↗</span></button>`).join(''):`<div class="noev">No evidence attached yet · add links or files in ✎ Edit</div>`}
+    </div>
+  </div>`;
+  dr.classList.add('on');document.getElementById('scrim').classList.add('on');
+  if(toEv)setTimeout(()=>document.getElementById('evsec').scrollIntoView({behavior:'smooth'}),350);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{dr.querySelectorAll('.arc').forEach(a=>a.style.strokeDashoffset=a.dataset.o);dr.querySelectorAll('.pb i').forEach(i=>i.style.width=i.dataset.w+'%')}));
+}
+function closeD(){document.getElementById('drawer').classList.remove('on');if(!PANEL.classList.contains('on'))document.getElementById('scrim').classList.remove('on')}
+
+/* =====================================================================
+   MIGRATION from v1 (week-based) data
+   ===================================================================== */
+function migrateV1(d){
+  const W1=d.week1||{Nov:"2026-11-01",Dec:"2026-12-06",Jan:"2027-01-03",Feb:"2027-02-07",Mar:"2027-03-07"};
+  const ws=w=>{const [m,n]=String(w).split(" W");return addD(W1[m],7*(n-1))},we=w=>addD(ws(w),4);
+  return {version:2,statusDate:d.statusDate,launchName:d.launchName,launchDate:d.launchDate,sender:d.sender||'Ofelia Gonzalez – ORT',pageLink:'',people:d.people||[],
+    campaigns:(d.campaigns||[]).map((c,ci)=>{const n={id:'c'+(ci+1)+uid(),name:c.name,color:c.color,status:c.status};
+      ['statusText','owner','approver','approval','approvedOn','evidence','pending'].forEach(k=>{if(c[k])n[k]=c[k]});
+      n.items=(c.items||[]).map(it=>{const x={id:uid(),name:it.name};if(it.note)x.note=it.note;
+        if(it.event!==undefined){let dd=ws(it.event);if(it.date&&/^\d+/.test(it.date)){const D=DT(dd);D.setDate(parseInt(it.date));dd=ISO(D)}Object.assign(x,{event:true,date:dd})}
+        else{Object.assign(x,{prod:it.prod,lFrom:ws(it.from),lTo:we(it.to)});if(it.prod==null)delete x.prod;if(it.type==='launched')x.launched=true}
+        ['owner','approver','approval','approvedOn','evidence'].forEach(k=>{if(it[k])x[k]=it[k]});return x});
+      return n})};
+}
+
+/* =====================================================================
+   VIEW (timeline / list) + phone hints
+   ===================================================================== */
 const PHONE=()=>Math.min(innerWidth,innerHeight)<=600;
 const PORTRAIT=()=>innerHeight>innerWidth;
 let VIEW=PHONE()?(PORTRAIT()?'list':'timeline'):(innerWidth<700?'list':'timeline');
@@ -1063,264 +1663,21 @@ function hintTxt(){
   let hid=false;try{hid=localStorage.getItem('ortHintOff')==='1'}catch(e){}
   el.classList.toggle('off',hid||!PHONE());
   const ic=document.getElementById('rhIcon'),tx=document.getElementById('rhText');
-  if(PORTRAIT()){ic.className='ph';tx.innerHTML=VIEW==='list'
-      ?'<b>Turn your phone sideways</b> to see the full Gantt timeline. Upright shows this list view.'
-      :'<b>Turn your phone sideways</b> for a wider timeline, or tap <b>☰ List</b> for the card view.';}
-  else{ic.className='ph back';tx.innerHTML=VIEW==='timeline'
-      ?'<b>Swipe left/right</b> to see all weeks. Turn your phone upright for the list view.'
-      :'Tap <b>▦ Timeline</b> to see the Gantt chart. Turn upright for the list view.';}
+  if(PORTRAIT()){ic.className='ph';tx.innerHTML=VIEW==='list'?'<b>Turn your phone sideways</b> to see the full Gantt timeline. Upright shows this list view.':'<b>Turn your phone sideways</b> for a wider timeline, or tap <b>☰ List</b> for the card view.';}
+  else{ic.className='ph back';tx.innerHTML=VIEW==='timeline'?'<b>Swipe left/right</b> to see all weeks. Turn your phone upright for the list view.':'Tap <b>▦ Timeline</b> to see the Gantt chart. Turn upright for the list view.';}
 }
 function hideHint(){document.getElementById('rhint').classList.add('off');try{localStorage.setItem('ortHintOff','1')}catch(e){}}
 matchMedia('(orientation: portrait)').addEventListener('change',()=>{setTimeout(()=>{if(PHONE()&&!MANUAL)setView(PORTRAIT()?'list':'timeline',true);else hintTxt()},150)});
 function setView(v,auto){if(!auto)MANUAL=true;VIEW=v;setTimeout(hintTxt,0);document.body.classList.toggle('vlist',v==='list');document.getElementById('vT').classList.toggle('on',v==='timeline');document.getElementById('vL').classList.toggle('on',v==='list');render()}
-function toggleCamp(el){el.classList.toggle('open');const n=el.dataset.n;el.classList.contains('open')?OPEN.add(n):OPEN.delete(n)}
-
-const LEAD='(var(--label) + var(--own) + var(--prod))';
-const X=f=>`calc(${LEAD} + (100% - ${LEAD}) * ${f} / 19)`;
-function overlays(){
-  chart.querySelectorAll('.jan,.today,.pcolbg,.ocolbg').forEach(e=>e.remove());
-  chart.insertAdjacentHTML('afterbegin',`<div class="ocolbg" style="left:var(--label);width:calc(var(--own) - 6px)"></div><div class="pcolbg" style="left:calc(var(--label) + var(--own));width:calc(var(--prod) - 6px)"></div><div class="jan" style="left:${X(W('Jan W1'))};width:calc((100% - ${LEAD}) * 4 / 19)"><span>JANUARY</span></div>`);
-  if(WEEKSEQ.includes(DATA.today)) chart.insertAdjacentHTML('beforeend',`<div class="today" style="left:${X(W(DATA.today)+.55)}"><span>TODAY</span></div>`);
-}
-let _rw=0;new ResizeObserver(()=>{const w=chart.clientWidth;if(Math.abs(w-_rw)>4){_rw=w;render()}}).observe(chart);
-
-function filter(f){
-  FILTER=f;
-  document.getElementById('showing').textContent=f==='all'?'Showing all campaigns':'Filtered: '+STATUS[f].txt;
-  if(f!=='all') DATA.campaigns.filter(c=>c.status===f).forEach(c=>OPEN.add(c.name));
-  render();
-}
-function toggleAll(o){DATA.campaigns.forEach(c=>o?OPEN.add(c.name):OPEN.delete(c.name));render()}
-
-/* ---------- tooltip ---------- */
-const tip=document.getElementById('tip');
-document.addEventListener('mousemove',e=>{
-  const t=e.target.closest('[data-tip]');
-  if(!t){tip.classList.remove('on');return}
-  const d=JSON.parse(decodeURIComponent(t.dataset.tip));
-  const when=d.e?range(d.e,d.e):(d.f&&d.ty!=="tbc"?range(d.f,d.t):'');
-  const prod=d.e||d.ty==="tbc"?"":`<br>Production: <b style="display:inline;color:#E9C46A">${d.p==null?'not reported':d.p+'%'}</b>`;
-  const own=(d.ow?`<br>Responsible: <b style="display:inline">${esc(d.ow)}</b>`:'')+(d.ap||d.as?`<br>Approval: <b style="display:inline">${d.as==='approved'?'✓ Approved':d.as==='pending'?'⏳ Pending':'—'}</b>${d.ap?' · '+esc(d.ap):''}${d.ad?' · '+esc(d.ad):''}`:'');
-  tip.innerHTML=`<b>${esc(d.n)}</b>${d.c!==d.n?`<span style="opacity:.7">${esc(d.c)}</span><br>`:''}${d.ty==="launched"?"Launched":d.ty==="tbc"?"Dates TBC":d.e?"Milestone":"Launch window"}${when?': '+when:''}${prod}${own}`;
-  tip.classList.add('on');
-  tip.style.left=Math.min(e.clientX+16,innerWidth-300)+'px';tip.style.top=(e.clientY+18)+'px';
-});
-
-/* ---------- details drawer ---------- */
-function ring(p,color,track){const R=30,C=2*Math.PI*R;
-  return `<svg width="74" height="74" viewBox="0 0 74 74"><circle cx="37" cy="37" r="${R}" fill="none" stroke="${track}" stroke-width="9"/>
-  <circle class="arc" cx="37" cy="37" r="${R}" fill="none" stroke="${color}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-o="${C*(1-(p||0)/100)}" transform="rotate(-90 37 37)" style="transition:stroke-dashoffset 1s ease"/>
-  <text x="37" y="42" text-anchor="middle" font-size="15" font-weight="800" fill="#0F172A">${p==null?'—':p+'%'}</text></svg>`}
-function openD(ix,toEv){
-  const c=DATA.campaigns[ix],items=c.items||[],cp=campProd(c);
-  const launches=items.filter(i=>!i.event);
-  const launchedN=launches.filter(i=>i.type==="launched").length;
-  const lp=launches.length?Math.round(launchedN/launches.length*100):null;
-  const upcoming=items.map(i=>({n:i.name,w:i.event||i.from,t:i.type})).filter(i=>i.t!=="launched"&&W(i.w)>=W(DATA.today)).sort((a,b)=>W(a.w)-W(b.w))[0];
-  const list=items.map(i=>`<div class="dli"><div><b>${esc(i.name)}</b><small>${esc(i.note||(i.event?'Milestone':''))}</small>${i.owner||i.approver||i.approval?`<span class="ow">${i.owner?'👤 '+esc(i.owner):''}${i.approver||i.approval?` &nbsp;${i.approval==='approved'?'✓ Approved':i.approval==='pending'?'⏳ Pending':'Approver'}${i.approver?' · '+esc(i.approver):''}${i.approvedOn?' ('+esc(i.approvedOn)+')':''}`:''}</span>`:''}</div>${i.event?'<div></div>':prodHTML(i.prod)}<div class="w">${i.event?'◆ '+esc(i.date||range(i.event,i.event)):(i.type==='launched'?'✓ ':'')+range(i.from,i.to)}</div></div>`).join('')
-     +(c.pending||[]).map(p=>`<div class="dli"><div><b>${esc(p)}</b><small>Dates to be confirmed</small></div><div></div><div class="w">TBC</div></div>`).join('');
-  const evs=[...(c.evidence||[]).map((e,ei)=>({e,ii:-1,ei,from:'Campaign'})),...items.flatMap((it,ii)=>(it.evidence||[]).map((e,ei)=>({e,ii,ei,from:it.name})))];
-  const dr=document.getElementById('drawer');dr.setAttribute('style',vars(c));
-  dr.innerHTML=`<div class="dh"><button class="x" onclick="closeD()">×</button><small>CAMPAIGN ${ix+1} OF ${DATA.campaigns.length}</small><h3>${esc(c.name)}</h3><span class="st"><i></i>${esc(stOf(c))}</span>${c.owner||c.approver||c.approval?`<div class="who">${c.owner?`<span class="av">${esc(initials(c.owner))}</span><span class="nm">Responsible: ${esc(c.owner)}</span>`:''}${apvHTML(c)}</div>`:''}</div>
-  <div class="db">
-    <div class="duo">
-      <div class="box p">${ring(cp,"#C49A2C","#EADFC2")}<div><small>PRODUCTION</small><b>${cp==null?'Not reported yet':cp>=100?'All material ready':'In production'}</b></div></div>
-      <div class="box l">${ring(lp,c.color,mix(c.color,.75))}<div><small>LAUNCHED</small><b>${launches.length?`${launchedN} of ${launches.length} deliverables`:'Dates TBC'}</b></div></div>
-    </div>
-    ${upcoming?`<div class="box l" style="margin-bottom:18px"><span style="width:14px;height:14px;transform:rotate(45deg);background:${c.color};display:inline-block;margin:0 6px"></span><div><small>NEXT LAUNCH / MILESTONE</small><b>${esc(upcoming.n)} · ${fd(wkStart(upcoming.w))}</b></div></div>`:''}
-    <div class="dl"><h4><span>DELIVERABLE</span><span>PRODUCTION &nbsp; · &nbsp; LAUNCH</span></h4>${list}</div>
-    <div class="dl" id="evsec" style="margin-top:22px"><h4><span>EVIDENCE</span><span>${evs.length} item(s)</span></h4>
-      ${evs.length?evs.map(v=>`<button class="evr" onclick="openEv(${ix},${v.ii},${v.ei})">${isImg(v.e)?`<img class="evthumb" src="${evSrc(v.e)}" alt="">`:`<span class="evi">${evIcon(v.e)}</span>`}<div><b>${esc(v.e.title||v.e.name||'Evidence')}</b><small>${esc(v.from)} · ${v.e.url?'Link':esc((v.e.mime||'file').split('/').pop().toUpperCase())}</small></div><span class="go">↗</span></button>`).join(''):`<div class="noev">No evidence attached yet · add links or files in ✎ Edit</div>`}
-    </div>
-  </div>`;
-  dr.classList.add('on');document.getElementById('scrim').classList.add('on');
-  if(toEv)setTimeout(()=>document.getElementById('evsec').scrollIntoView({behavior:'smooth'}),350);
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{dr.querySelectorAll('.arc').forEach(a=>a.style.strokeDashoffset=a.dataset.o);dr.querySelectorAll('.pb i').forEach(i=>i.style.width=i.dataset.w+'%')}));
-}
-function closeD(){document.getElementById('drawer').classList.remove('on');document.getElementById('scrim').classList.remove('on')}
-addEventListener('keydown',e=>{if(e.key==="Escape"){closeD();closeEd()}});
 
 /* =====================================================================
-   EDIT MODE
+   ONLINE MODE (Netlify) – access password, edit PIN, save
    ===================================================================== */
-const ED=document.getElementById('editor');
-const DRAFT_KEY="ortRoadmapDraft"+(/^https?:/.test(location.protocol)?'@'+location.host:'');
-const opt=(list,val)=>list.map(([v,t])=>`<option value="${v}" ${v===val?'selected':''}>${t}</option>`).join('');
-const WOPT=v=>opt(WEEKSEQ.map(w=>[w,`${w} · ${fd(wkStart(w))}`]),v);
-const STOPT=v=>opt([["done","Delivered"],["ready","Ready to launch"],["prog","In production"],["sched","Scheduled"],["tbc","Dates TBC"]],v);
-const BTOPT=(v,tbc)=>opt([["launch","Launch window"],["launched","Already launched"]].concat(tbc?[["tbc","Dates TBC (hatched)"]]:[]),v);
-let edOpen=new Set();
-
-function inp(path,val,extra=""){return `<input data-p="${path}" value="${esc(val)}" ${extra}>`}
-function sel(path,options,t=""){return `<select data-p="${path}" ${t}>${options}</select>`}
-
-function buildEditor(){
-  const C=DATA.campaigns;
-  let h=`<div class="eh"><div><small>EDIT MODE</small><h3>Update the roadmap</h3><p>${ONLINE?'Changes show live on the page. When finished, click <b>☁ Save online</b> – everyone with the link will see the update.':'Changes show live on the page. When finished, click <b>Download updated file</b> and send that file.'}</p></div><button class="x" onclick="closeEd()">×</button></div>
-  <div class="eb">
-   <details class="ec" ${edOpen.has('g')?'open':''} data-k="g"><summary><span class="sw" style="background:#0A2A5E"></span>General settings</summary>
-    <div class="grid2">
-      <label>Status as of<input data-p="statusDate" value="${esc(DATA.statusDate)}"></label>
-      <label>Current week (TODAY line)<select data-p="today">${WOPT(DATA.today)}</select></label>
-      <label>Countdown title<input data-p="launchName" value="${esc(DATA.launchName)}"></label>
-      <label>Countdown date<input type="date" data-p="launchDate" value="${esc(DATA.launchDate)}"></label>
-    </div>
-    <p class="hint">Week calendar – date each month's W1 starts (Sunday):</p>
-    <div class="grid5">${Object.keys(DATA.week1).map(m=>`<label>${m}<input type="date" data-p="week1.${m}" value="${DATA.week1[m]}"></label>`).join('')}</div>
-   </details>`;
-  C.forEach((c,ci)=>{
-    const b=(c.bars||[])[0]||{};
-    h+=`<details class="ec" ${edOpen.has(ci)?'open':''} data-k="${ci}"><summary><span class="sw" style="background:${c.color}"></span>${ci+1}. ${esc(c.name)}<em>${esc(stOf(c))}</em></summary>
-      <div class="grid2">
-        <label>Campaign name<input data-p="campaigns.${ci}.name" value="${esc(c.name)}"></label>
-        <label>Colour<input type="color" data-p="campaigns.${ci}.color" value="${c.color}"></label>
-        <label>Status<select data-p="campaigns.${ci}.status">${STOPT(c.status)}</select></label>
-        <label>Status label (optional)<input data-p="campaigns.${ci}.statusText" value="${esc(c.statusText||'')}" placeholder="${STATUS[c.status].txt}"></label>
-      </div>
-      <div class="sub-h">Responsible & approval (campaign)</div>
-      <div class="grid4">
-            <label>Responsible<input data-p="campaigns.${ci}.owner" value="${esc(c.owner||'')}" list="people" placeholder="Name"></label>
-            <label>Approver<input data-p="campaigns.${ci}.approver" value="${esc(c.approver||'')}" list="people" placeholder="Name"></label>
-            <label>Approval<select data-p="campaigns.${ci}.approval">${opt([["","—"],["pending","⏳ Pending"],["approved","✓ Approved"]],c.approval||"")}</select></label>
-            <label>Approved on<input data-p="campaigns.${ci}.approvedOn" value="${esc(c.approvedOn||'')}" placeholder="e.g. 20 Nov"></label>
-      </div>
-      <div class="grid4"><div class="evbox span4"><div class="evh">📎 Evidence</div>${(c.evidence||[]).map((e,ei)=>e.url!==undefined?`<div class="evrow"><span>🔗</span><input data-p="campaigns.${ci}.evidence.${ei}.title" value="${esc(e.title||'')}" placeholder="Title"><input data-p="campaigns.${ci}.evidence.${ei}.url" value="${esc(e.url)}" placeholder="https://… (SharePoint / OneDrive / Teams)"><button class="del" onclick="delEv('campaigns.${ci}',${ei})">🗑</button></div>`:`<div class="evrow file"><span>${evIcon(e)}</span><input data-p="campaigns.${ci}.evidence.${ei}.title" value="${esc(e.title||'')}"><span class="fn">${esc(e.name||'')} · ${Math.round((e.size||(e.data?e.data.length*.75:0))/1024)} KB</span><button class="del" onclick="delEv('campaigns.${ci}',${ei})">🗑</button></div>`).join('')}<div class="evadd"><button onclick="addEvLink('campaigns.${ci}')">＋ Link</button><button onclick="attachEv('campaigns.${ci}')">＋ Attach file / photo</button></div></div></div>
-      <div class="sub-h">Campaign bar (summary row)</div>
-      <div class="grid4">
-        <label>From<select data-p="campaigns.${ci}.bars.0.from">${WOPT(b.from)}</select></label>
-        <label>To<select data-p="campaigns.${ci}.bars.0.to">${WOPT(b.to)}</select></label>
-        <label>Type<select data-p="campaigns.${ci}.bars.0.type">${BTOPT(b.type,true)}</select></label>
-        <label>Text<input data-p="campaigns.${ci}.bars.0.label" value="${esc(b.label)}"></label>
-      </div>
-      <div class="sub-h">Deliverables & events</div>
-      ${(c.items||[]).map((it,ii)=>{const P=`campaigns.${ci}.items.${ii}`;
-        return it.event!==undefined?`
-        <div class="it ev"><div class="ith"><b>◆ Event</b><button class="del" onclick="delItem(${ci},${ii})" title="Remove">🗑</button></div>
-          <div class="grid4">
-            <label>Name<input data-p="${P}.name" value="${esc(it.name)}"></label>
-            <label>Week<select data-p="${P}.event">${WOPT(it.event)}</select></label>
-            <label>Exact date (optional)<input data-p="${P}.date" value="${esc(it.date||'')}" placeholder="e.g. 7 Jan"></label>
-            <label>Label on chart<input data-p="${P}.label" value="${esc(it.label||'')}"></label>
-            <label class="span4">Note<input data-p="${P}.note" value="${esc(it.note||'')}"></label>
-            <label>Responsible<input data-p="${P}.owner" value="${esc(it.owner||'')}" list="people" placeholder="Name"></label>
-            <label>Approver<input data-p="${P}.approver" value="${esc(it.approver||'')}" list="people" placeholder="Name"></label>
-            <label>Approval<select data-p="${P}.approval">${opt([["","—"],["pending","⏳ Pending"],["approved","✓ Approved"]],it.approval||"")}</select></label>
-            <label>Approved on<input data-p="${P}.approvedOn" value="${esc(it.approvedOn||'')}" placeholder="e.g. 20 Nov"></label>
-            <div class="evbox span4"><div class="evh">📎 Evidence</div>${(it.evidence||[]).map((e,ei)=>e.url!==undefined?`<div class="evrow"><span>🔗</span><input data-p="${P}.evidence.${ei}.title" value="${esc(e.title||'')}" placeholder="Title"><input data-p="${P}.evidence.${ei}.url" value="${esc(e.url)}" placeholder="https://… (SharePoint / OneDrive / Teams)"><button class="del" onclick="delEv('${P}',${ei})">🗑</button></div>`:`<div class="evrow file"><span>${evIcon(e)}</span><input data-p="${P}.evidence.${ei}.title" value="${esc(e.title||'')}"><span class="fn">${esc(e.name||'')} · ${Math.round((e.size||(e.data?e.data.length*.75:0))/1024)} KB</span><button class="del" onclick="delEv('${P}',${ei})">🗑</button></div>`).join('')}<div class="evadd"><button onclick="addEvLink('${P}')">＋ Link</button><button onclick="attachEv('${P}')">＋ Attach file / photo</button></div></div>
-          </div></div>`:`
-        <div class="it"><div class="ith"><b>Deliverable</b><button class="del" onclick="delItem(${ci},${ii})" title="Remove">🗑</button></div>
-          <div class="grid4">
-            <label class="span2">Name<input data-p="${P}.name" value="${esc(it.name)}"></label>
-            <label class="span2">Note<input data-p="${P}.note" value="${esc(it.note||'')}"></label>
-            <label>Production %<span class="rng"><input type="range" min="0" max="100" step="5" data-p="${P}.prod" data-t="num" value="${it.prod??0}" ${it.prod==null?'class="nr"':''}><output>${it.prod==null?'—':it.prod+'%'}</output></span>
-              <span class="nrchk"><input type="checkbox" data-p="${P}.prod" data-t="nr" ${it.prod==null?'checked':''}> not reported</span></label>
-            <label>Launch from<select data-p="${P}.from">${WOPT(it.from)}</select></label>
-            <label>Launch to<select data-p="${P}.to">${WOPT(it.to)}</select></label>
-            <label>Launch status<select data-p="${P}.type">${BTOPT(it.type)}</select></label>
-            <label class="span4">Text on bar<input data-p="${P}.label" value="${esc(it.label||'')}"></label>
-            <label>Responsible<input data-p="${P}.owner" value="${esc(it.owner||'')}" list="people" placeholder="Name"></label>
-            <label>Approver<input data-p="${P}.approver" value="${esc(it.approver||'')}" list="people" placeholder="Name"></label>
-            <label>Approval<select data-p="${P}.approval">${opt([["","—"],["pending","⏳ Pending"],["approved","✓ Approved"]],it.approval||"")}</select></label>
-            <label>Approved on<input data-p="${P}.approvedOn" value="${esc(it.approvedOn||'')}" placeholder="e.g. 20 Nov"></label>
-            <div class="evbox span4"><div class="evh">📎 Evidence</div>${(it.evidence||[]).map((e,ei)=>e.url!==undefined?`<div class="evrow"><span>🔗</span><input data-p="${P}.evidence.${ei}.title" value="${esc(e.title||'')}" placeholder="Title"><input data-p="${P}.evidence.${ei}.url" value="${esc(e.url)}" placeholder="https://… (SharePoint / OneDrive / Teams)"><button class="del" onclick="delEv('${P}',${ei})">🗑</button></div>`:`<div class="evrow file"><span>${evIcon(e)}</span><input data-p="${P}.evidence.${ei}.title" value="${esc(e.title||'')}"><span class="fn">${esc(e.name||'')} · ${Math.round((e.size||(e.data?e.data.length*.75:0))/1024)} KB</span><button class="del" onclick="delEv('${P}',${ei})">🗑</button></div>`).join('')}<div class="evadd"><button onclick="addEvLink('${P}')">＋ Link</button><button onclick="attachEv('${P}')">＋ Attach file / photo</button></div></div>
-          </div></div>`}).join('')}
-      <div class="addrow"><button onclick="addItem(${ci},false)">＋ Deliverable</button><button onclick="addItem(${ci},true)">＋ Event</button></div>
-      <label class="full">Pending items without dates (one per line)<textarea rows="3" data-p="campaigns.${ci}.pending" data-t="lines">${esc((c.pending||[]).join("\n"))}</textarea></label>
-      <div class="addrow r"><button class="danger" onclick="delCamp(${ci})">Remove campaign</button></div>
-    </details>`;
-  });
-  const people=[...new Set([...C,...C.flatMap(c=>c.items||[])].flatMap(x=>[x.owner,x.approver]).filter(Boolean))];
-  h+=`<datalist id="people">${people.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`;
-  h+=`<div class="addrow"><button onclick="addCamp()">＋ Add campaign</button></div></div>
-  <div class="ef"><span id="dirty"></span><button class="ghost" onclick="resetEd()">↺ Undo</button>${ONLINE?'<button class="ghost" onclick="downloadFile()" title="Offline copy">⬇ Copy</button><button class="primary" onclick="saveOnline()">☁ Save online</button>':'<button class="primary" onclick="downloadFile()">⬇ Download updated file</button>'}</div>`;
-  ED.innerHTML=h;
-  ED.querySelectorAll('details').forEach(d=>d.addEventListener('toggle',()=>{const k=d.dataset.k==='g'?'g':+d.dataset.k;d.open?edOpen.add(k):edOpen.delete(k)}));
-  markDirty();
-}
-
-function setPath(path,val){const k=path.split('.');let o=DATA;for(let i=0;i<k.length-1;i++){if(o[k[i]]===undefined)o[k[i]]={};o=o[k[i]]}o[k.at(-1)]=val}
-ED.addEventListener('change',e=>{const p=e.target.dataset.p||'';if(/\.(owner|approver)$/.test(p)){const s=ED.querySelector('.eb').scrollTop;buildEditor();ED.querySelector('.eb').scrollTop=s}});
-ED.addEventListener('input',e=>{
-  const el=e.target,p=el.dataset.p;if(!p)return;
-  let v=el.value;
-  if(el.dataset.t==="num"){v=+v;el.classList.remove('nr');const nr=el.closest('label').querySelector('[data-t=nr]');if(nr)nr.checked=false;el.nextElementSibling.textContent=v+'%'}
-  if(el.dataset.t==="nr"){if(el.checked){v=null;el.closest('label').querySelector('output').textContent='—';el.closest('label').querySelector('[type=range]').classList.add('nr')}else{v=+el.closest('label').querySelector('[type=range]').value;el.closest('label').querySelector('output').textContent=v+'%'}}
-  if(el.dataset.t==="lines") v=v.split("\n").map(x=>x.trim()).filter(Boolean);
-  if(/\.(statusText|owner|approver|approval|approvedOn)$/.test(p)&&!v) v=undefined;
-  setPath(p,v);
-  if(p.endsWith('.from')||p.endsWith('.to')){ // keep from <= to
-    const base=p.slice(0,p.lastIndexOf('.')),k=base.split('.');let o=DATA;k.forEach(x=>o=o[x]);
-    if(W(o.to)<W(o.from)){ if(p.endsWith('.from')) o.to=o.from; else o.from=o.to; buildEditor(); }
-  }
-  if(p.endsWith('.name')||p.endsWith('.status')||p.endsWith('.color')){const s=ED.querySelector('.eb').scrollTop;buildEditor();ED.querySelector('.eb').scrollTop=s;}
-  if(p.endsWith('.status')) OPEN.add(p);
-  saveDraft();render();markDirty();
-});
-function rebuild(){const s=ED.querySelector('.eb')?.scrollTop||0;buildEditor();ED.querySelector('.eb').scrollTop=s;saveDraft();render()}
-function addItem(ci,ev){const c=DATA.campaigns[ci];c.items=c.items||[];
-  c.items.push(ev?{name:"Event",event:DATA.today,label:"Event"}:{name:"New deliverable",prod:null,from:DATA.today,to:DATA.today,type:"launch",label:"Launch"});rebuild()}
-function delItem(ci,ii){if(confirm("Remove this item?")){DATA.campaigns[ci].items.splice(ii,1);rebuild()}}
-function addCamp(){DATA.campaigns.push({name:"NEW CAMPAIGN",color:"#4A86C5",status:"sched",bars:[{from:DATA.today,to:DATA.today,type:"launch",label:"Launch"}],items:[]});edOpen.add(DATA.campaigns.length-1);rebuild()}
-function delCamp(ci){if(confirm(`Remove campaign "${DATA.campaigns[ci].name}"?`)){DATA.campaigns.splice(ci,1);edOpen.clear();rebuild()}}
-function addEvLink(P){const o=getPath(P);o.evidence=o.evidence||[];o.evidence.push({title:"",url:""});rebuild()}
-function delEv(P,ei){if(confirm("Remove this evidence?")){const o=getPath(P);o.evidence.splice(ei,1);if(!o.evidence.length)delete o.evidence;rebuild()}}
-function attachEv(P){
-  const f=document.createElement('input');f.type='file';f.accept='image/*,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx';
-  f.onchange=()=>{const file=f.files[0];if(file)attachFile(P,file)};
-  f.click();
-}
-async function attachFile(P,file){{
-    let data,mime=file.type||'application/octet-stream',name=file.name;
-    if(/^image\//.test(mime)&&!/gif|svg/.test(mime)){ // compress photos
-      const img=new Image();img.src=URL.createObjectURL(file);await img.decode();
-      const k=Math.min(1,1600/Math.max(img.width,img.height));const cv=document.createElement('canvas');cv.width=img.width*k;cv.height=img.height*k;
-      cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);data=cv.toDataURL('image/jpeg',.8);mime='image/jpeg';
-    } else {
-      if(!ONLINE&&file.size>3e6&&!confirm(`This file is ${(file.size/1e6).toFixed(1)} MB. Large files make the roadmap heavy to send. Attach anyway? (Tip: use a SharePoint link instead.)`))return;
-      data=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(file)});
-    }
-    const o=getPath(P);o.evidence=o.evidence||[];
-    const title=name.replace(/\.[^.]+$/,'');
-    if(ONLINE){
-      const blob=dataToBlob(data);
-      if(blob.size>4e6){alert(`This file is ${(blob.size/1e6).toFixed(1)} MB. Online uploads are limited to 4 MB – please add it as a SharePoint/OneDrive link instead.`);return}
-      if(!(await ensurePin()))return;
-      busy(true);
-      try{const r=await fetch('/api/file',{method:'POST',headers:{'content-type':mime,'x-edit-pin':EDIT_PIN,'x-file-name':encodeURIComponent(name)},body:blob});
-        if(r.status===403){EDIT_PIN=null;try{sessionStorage.removeItem('ortPin')}catch(e){};alert('Wrong edit PIN.');return}
-        if(!r.ok)throw new Error(await r.text());
-        const {id}=await r.json();o.evidence.push({title,name,mime,fileId:id,size:blob.size});
-      }catch(err){alert('Upload failed: '+err.message);return}finally{busy(false)}
-    } else o.evidence.push({title,name,mime,data});
-    rebuild();}
-}
-function resetEd(){if(confirm(ONLINE?"Undo all changes since the last online save?":"Undo all changes made since this file was opened?")){DATA=JSON.parse(ORIG_JSON);clearDraft();rebuild()}}
-
-function markDirty(){const d=document.getElementById('dirty');if(d)d.textContent=JSON.stringify(DATA)!==ORIG_JSON?"● Unsaved changes":"No changes yet"}
-function saveDraft(){try{localStorage.setItem(DRAFT_KEY,JSON.stringify(DATA))}catch(e){}}
-function clearDraft(){try{localStorage.removeItem(DRAFT_KEY)}catch(e){}}
-
-function fitPage(){const pg=document.getElementById('page'),on=document.body.classList.contains('editing'),z=Math.min(1,(innerWidth-620)/1260);if(innerWidth<=900){pg.style.zoom='';pg.style.marginLeft='';return}pg.style.zoom=on?z:'';pg.style.marginLeft=on?(610/z)+'px':''}
-addEventListener('resize',fitPage);
-function openEd(){closeD();buildEditor();ED.classList.add('on');document.body.classList.add('editing');fitPage()}
-function closeEd(){ED.classList.remove('on');document.body.classList.remove('editing');fitPage()}
-
-function downloadFile(){
-  const json=JSON.stringify(DATA,null,2).replace(/</g,"\\u003c");
-  const out=PRISTINE.replace(/\/\*DATA-START\*\/[\s\S]*?\/\*DATA-END\*\//,()=>"/*DATA-START*/"+json+"/*DATA-END*/");
-  const blob=new Blob([out],{type:"text/html"});
-  const a=document.createElement('a');
-  const t=new Date();a.download=`ORT_Campaign_Roadmap_${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}.html`;
-  a.href=URL.createObjectURL(blob);document.body.appendChild(a);a.click();a.remove();
-  clearDraft();
-  const d=document.getElementById('dirty');if(d)d.textContent="✓ File downloaded – send this new file";
-}
-
 async function loadOnline(){
   try{const r=await fetch('/api/data',{cache:'no-store',headers:{'x-view-pin':VIEW_KEY}});
     if(r.status===401)return 'locked';
     if(r.ok&&/json/.test(r.headers.get('content-type')||'')){ONLINE=true;const d=await r.json();
-      if(d&&d.campaigns){DATA=d;}ORIG_JSON=JSON.stringify(DATA);render();return true}
+      if(d&&d.campaigns){DATA=d.version===2?d:migrateV1(d);}ORIG_JSON=JSON.stringify(DATA);render();return true}
   }catch(e){}
   return false;
 }
@@ -1342,57 +1699,42 @@ async function ensurePin(){
   alert('Wrong edit PIN.');return false;
 }
 async function saveOnline(){
-  if(!(await ensurePin()))return;
+  if(!(await ensurePin()))return false;
   busy(true);
   try{
     const base=JSON.parse(ORIG_JSON).savedAt||'';
     const r=await fetch('/api/data',{method:'PUT',headers:{'content-type':'application/json','x-edit-pin':EDIT_PIN,'x-base-rev':base},body:JSON.stringify(DATA)});
-    if(r.status===403){EDIT_PIN=null;try{sessionStorage.removeItem('ortPin')}catch(e){};alert('Wrong edit PIN.');return}
-    if(r.status===409){alert('Someone else saved a newer version after you opened the page. Your edits were NOT saved.\n\nTip: click "⬇ Copy" to keep your version, then reload the page and re-apply your changes.');return}
+    if(r.status===403){EDIT_PIN=null;try{sessionStorage.removeItem('ortPin')}catch(e){};alert('Wrong edit PIN.');return false}
+    if(r.status===409){alert('Someone else saved a newer version after you opened the page. Your edits were NOT saved.\n\nTip: download a copy (Settings → it stays on screen), reload the page and re-apply your changes.');return false}
     if(!r.ok)throw new Error(await r.text());
-    const j=await r.json();DATA.savedAt=j.savedAt;ORIG_JSON=JSON.stringify(DATA);clearDraft();markDirty();liveChip();
-    const d=document.getElementById('dirty');if(d)d.textContent='✓ Saved online '+new Date(j.savedAt).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
-  }catch(e){alert('Save failed: '+e.message)}finally{busy(false)}
+    const j=await r.json();DATA.savedAt=j.savedAt;ORIG_JSON=JSON.stringify(DATA);clearDraft();render();liveChip();
+    toast('✓ Saved online – everyone with the link sees it now');return true;
+  }catch(e){alert('Save failed: '+e.message);return false}finally{busy(false)}
 }
 function liveChip(){const el=document.getElementById('live');if(!el)return;
   if(!ONLINE){el.style.display='none';return}
   el.style.display='';const t=DATA.savedAt?new Date(DATA.savedAt):null;
   el.innerHTML='● Live'+(t?` · updated ${t.toLocaleDateString('en-GB',{day:'numeric',month:'short'})} ${t.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}`:'');}
-addEventListener('beforeunload',e=>{if(ONLINE&&ORIG_JSON&&JSON.stringify(DATA)!==ORIG_JSON){e.preventDefault();e.returnValue=''}});
-
-/* draft restore banner */
+addEventListener('beforeunload',e=>{if(isDirty()){e.preventDefault();e.returnValue=''}});
 function draftCheck(){try{const d=localStorage.getItem(DRAFT_KEY);
   if(d&&d!==ORIG_JSON){const b=document.getElementById('draftbar');b.classList.add('on');
-    b.querySelector('.rs').onclick=()=>{DATA=JSON.parse(d);b.classList.remove('on');render();openEd()};
+    b.querySelector('.rs').onclick=()=>{DATA=JSON.parse(d);b.classList.remove('on');render();if(!EDIT)toggleEdit()};
     b.querySelector('.ds').onclick=()=>{clearDraft();b.classList.remove('on')};}
 }catch(e){}}
 
-/* boot */
-setView(VIEW,true);
-(async()=>{
-  if(/^https?:/.test(location.protocol)){
-    const ok=await loadOnline();
-    if(ok==='locked'){showLock();return}
-  }
-  document.body.classList.remove('booting');
-  liveChip();draftCheck();
-})();
-setTimeout(()=>document.body.classList.add('settled'),2500);
-if(/^#d\d$/.test(location.hash))setTimeout(()=>openD(+location.hash[2]-1),300);
-if(location.hash==="#edit")setTimeout(openEd,200);
-
-/* ---------- export: PNG & PDF ---------- */
-async function snap(jpeg){
-  document.body.classList.add('exporting');closeD();closeEd();
-  await new Promise(r=>setTimeout(r,120));
-  const node=document.getElementById('page');
-  try{
-    const o={pixelRatio:2,backgroundColor:'#F1F5FB',width:node.scrollWidth,height:node.scrollHeight,quality:.92,
-      filter:n=>!(n.classList&&n.classList.contains('noexport'))};
-    return await (jpeg?htmlToImage.toJpeg(node,o):htmlToImage.toPng(node,o));
-  }finally{document.body.classList.remove('exporting')}
+/* =====================================================================
+   EXPORTS – PNG, PDF, PowerPoint evidence pack
+   ===================================================================== */
+async function snap(jpeg,node){
+  const wasEdit=EDIT;if(EDIT){EDIT=false;document.body.classList.remove('editmode');renderChart()}
+  document.body.classList.add('exporting');closeAll();
+  await new Promise(r=>setTimeout(r,150));
+  node=node||document.getElementById('page');
+  try{const o={pixelRatio:2,backgroundColor:'#F1F5FB',width:node.scrollWidth,height:node.scrollHeight,quality:.92,filter:n=>!(n.classList&&n.classList.contains('noexport'))};
+    return await (jpeg?htmlToImage.toJpeg(node,o):htmlToImage.toPng(node,o));}
+  finally{document.body.classList.remove('exporting');if(wasEdit){EDIT=true;document.body.classList.add('editmode');renderChart()}}
 }
-const fname=ext=>{const t=new Date();return `ORT_Campaign_Roadmap_${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}.${ext}`};
+const fname=ext=>`ORT_Campaign_Roadmap_${TODAY}.${ext}`;
 async function exportPNG(){busy(true);try{const url=await snap();const a=document.createElement('a');a.href=url;a.download=fname('png');a.click()}catch(e){alert('Export failed: '+e.message)}busy(false)}
 async function exportPDF(){busy(true);try{
   const url=await snap(true);const img=new Image();img.src=url;await img.decode();
@@ -1400,152 +1742,104 @@ async function exportPDF(){busy(true);try{
   const pdf=new jspdf.jsPDF({orientation:w>h?'landscape':'portrait',unit:'px',format:[w,h],hotfixes:['px_scaling']});
   pdf.addImage(url,'JPEG',0,0,w,h);pdf.save(fname('pdf'));
 }catch(e){alert('Export failed: '+e.message)}busy(false)}
-function busy(b){const m=document.getElementById('busy');m.classList.toggle('on',b)}
-
-/* ---------- Evidence pack (PowerPoint) ---------- */
-async function capture(node,opts={}){
-  return htmlToImage.toPng(node,{pixelRatio:2,backgroundColor:'#FFFFFF',width:node.scrollWidth,height:node.scrollHeight,
-    filter:n=>!(n.classList&&n.classList.contains('noexport')),...opts});
-}
 function imgSize(src){return new Promise(r=>{const i=new Image();i.onload=()=>r([i.naturalWidth,i.naturalHeight]);i.onerror=()=>r([4,3]);i.src=src})}
 const hx=c=>String(c||'#0B5CAD').replace('#','').toUpperCase();
 const b64=d=>d.replace(/^data:/,'');
-
 async function exportPPT(){
   busy(true);
   const prevView=VIEW,prevOpen=new Set(OPEN),prevFilter=FILTER;
   try{
-    /* 1) snapshot of the timeline, all campaigns collapsed */
-    closeD();closeEd();
-    document.body.classList.add('exporting');
     FILTER='all';OPEN=new Set();setView('timeline',true);
-    await new Promise(r=>setTimeout(r,350));
-    const gcard=document.getElementById('gcard');
-    const ginner=gcard.querySelector('.ginner');
-    const snapG=await capture(ginner);
-
-    const pres=new PptxGenJS();
-    pres.layout='LAYOUT_WIDE'; // 13.33 x 7.5
-    pres.title='ORT Awareness Campaigns – Evidence Pack';
-    pres.author='Organizational Resilience Team – HSE Group, KOC';
-    const F='Arial', NAVY='0A2A5E', KOC='0B5CAD', INK='0F172A', GREY='64748B', LINE='E2E8F0', ICE='F2F7FD', GOLD='C49A2C';
+    await new Promise(r=>setTimeout(r,250));
+    const snapG=await snap(false,document.querySelector('#gcard .ginner'));
+    const pres=new PptxGenJS();pres.layout='LAYOUT_WIDE';
+    pres.title='ORT Awareness Campaigns – Evidence Pack';pres.author='Organizational Resilience Team – HSE Group, KOC';
+    const F='Arial',NAVY='0A2A5E',KOC='0B5CAD',INK='0F172A',GREY='64748B',LINE='E2E8F0',ICE='F2F7FD',GOLD='C49A2C';
     const C=DATA.campaigns;
-
-    const header=(sl,kicker,title,color)=>{
-      sl.background={color:'FFFFFF'};
+    const header=(sl,kicker,title,color)=>{sl.background={color:'FFFFFF'};
       sl.addShape(pres.shapes.RECTANGLE,{x:0,y:0,w:13.333,h:1.15,fill:{color:NAVY},line:{type:'none'}});
       sl.addShape(pres.shapes.OVAL,{x:11.3,y:-1.2,w:2.8,h:2.8,fill:{type:'none'},line:{color:'FFFFFF',width:14,transparency:90}});
       sl.addText(kicker,{x:0.5,y:0.16,w:9,h:0.28,fontFace:F,fontSize:10,bold:true,color:'8CC4FF',charSpacing:3,margin:0});
       sl.addText(title,{x:0.5,y:0.44,w:10.5,h:0.55,fontFace:F,fontSize:26,bold:true,color:'FFFFFF',margin:0});
-      if(color) sl.addShape(pres.shapes.ROUNDED_RECTANGLE,{x:12.1,y:0.33,w:0.5,h:0.5,rectRadius:0.1,fill:{color},line:{type:'none'}});
-      sl.addText(`ORT · Awareness Campaigns · Status as of ${DATA.statusDate}`,{x:0.5,y:7.08,w:9,h:0.25,fontFace:F,fontSize:9,color:GREY,margin:0});
-    };
-
-    /* ---- cover ---- */
+      if(color)sl.addShape(pres.shapes.ROUNDED_RECTANGLE,{x:12.1,y:0.33,w:0.5,h:0.5,rectRadius:0.1,fill:{color},line:{type:'none'}});
+      sl.addText(`ORT · Awareness Campaigns · Status as of ${DATA.statusDate||fdy(TODAY)}`,{x:0.5,y:7.08,w:9,h:0.25,fontFace:F,fontSize:9,color:GREY,margin:0});};
     {const sl=pres.addSlide();sl.background={color:NAVY};
       sl.addShape(pres.shapes.OVAL,{x:8.6,y:-2.2,w:7,h:7,fill:{type:'none'},line:{color:'FFFFFF',width:40,transparency:92}});
       sl.addShape(pres.shapes.OVAL,{x:10.4,y:4.4,w:4,h:4,fill:{color:'3D8FE0',transparency:80},line:{type:'none'}});
       sl.addText('ORGANIZATIONAL RESILIENCE TEAM  ·  HSE GROUP  ·  KOC',{x:0.7,y:1.5,w:10,h:0.35,fontFace:F,fontSize:12,bold:true,color:'8CC4FF',charSpacing:4,margin:0});
       sl.addText([{text:'Awareness Campaigns ',options:{color:'FFFFFF'}},{text:'Roadmap',options:{color:'8CC4FF'}}],{x:0.7,y:2.0,w:11,h:1.0,fontFace:F,fontSize:46,bold:true,margin:0});
       sl.addText('Status & Evidence Pack',{x:0.7,y:3.0,w:10,h:0.6,fontFace:F,fontSize:26,color:'DCE8F7',margin:0});
-      sl.addText(`Status as of ${DATA.statusDate}`,{x:0.7,y:3.75,w:10,h:0.4,fontFace:F,fontSize:14,color:'A9C4E6',margin:0});
+      sl.addText(`Status as of ${DATA.statusDate||fdy(TODAY)}`,{x:0.7,y:3.75,w:10,h:0.4,fontFace:F,fontSize:14,color:'A9C4E6',margin:0});
       const counts={};C.forEach(c=>counts[c.status]=(counts[c.status]||0)+1);
-      const K=[[C.length,'Campaigns'],[counts.done||0,'Delivered'],[counts.ready||0,'Ready to launch'],[counts.prog||0,'In production'],[counts.sched||0,'Scheduled'],[counts.tbc||0,'Dates TBC']];
-      K.forEach(([n,t],i)=>{const x=0.7+i*1.95;
+      [[C.length,'Campaigns'],[counts.done||0,'Delivered'],[counts.ready||0,'Ready to launch'],[counts.prog||0,'In production'],[counts.sched||0,'Scheduled'],[counts.tbc||0,'Dates TBC']].forEach(([n,t],i)=>{const x=0.7+i*1.95;
         sl.addShape(pres.shapes.ROUNDED_RECTANGLE,{x,y:5.0,w:1.75,h:1.25,rectRadius:0.12,fill:{color:'FFFFFF',transparency:i?88:0},line:{color:'FFFFFF',width:0.75,transparency:60}});
         sl.addText(String(n),{x,y:5.08,w:1.75,h:0.65,align:'center',fontFace:F,fontSize:30,bold:true,color:i?'FFFFFF':NAVY,margin:0});
-        sl.addText(t.toUpperCase(),{x,y:5.75,w:1.75,h:0.35,align:'center',fontFace:F,fontSize:9,bold:true,color:i?'DCE8F7':NAVY,margin:0});
-      });
-    }
-
-    /* ---- roadmap overview ---- */
+        sl.addText(t.toUpperCase(),{x,y:5.75,w:1.75,h:0.35,align:'center',fontFace:F,fontSize:9,bold:true,color:i?'DCE8F7':NAVY,margin:0});});}
     {const sl=pres.addSlide();header(sl,'OVERVIEW','Campaign Timeline – Production & Launch');
-      const [w,h]=await imgSize(snapG);const maxW=12.33,maxH=5.7;const k=Math.min(maxW/(w/96),maxH/(h/96));
-      const W_=w/96*k,H_=h/96*k;
-      sl.addImage({data:b64(snapG),x:(13.333-W_)/2,y:1.3,w:W_,h:H_});
-    }
-
-    /* ---- per campaign ---- */
-    const APT={approved:'Approved',pending:'Pending',"":'—'};
+      const [w,h]=await imgSize(snapG);const k=Math.min(12.33/(w/96),5.7/(h/96));const W_=w/96*k,H_=h/96*k;
+      sl.addImage({data:b64(snapG),x:(13.333-W_)/2,y:1.3,w:W_,h:H_});}
+    const APT={approved:'Approved',pending:'Awaiting approval',tosend:'Needs approval',changes:'Changes requested','':'—'};
     for(const [ci,c] of C.entries()){
-      const col=hx(c.color),items=c.items||[],cp=campProd(c),b=(c.bars||[])[0];
+      const col=hx(c.color),items=c.items||[],cp=campProd(c),ps=span(c,'p'),ls=span(c,'l');
       const sl=pres.addSlide();header(sl,`CAMPAIGN ${ci+1} OF ${C.length}`,c.name,col);
-      // status pill
       sl.addShape(pres.shapes.ROUNDED_RECTANGLE,{x:0.5,y:1.35,w:2.6,h:0.36,rectRadius:0.18,fill:{color:col,transparency:85},line:{type:'none'}});
       sl.addText(stOf(c).toUpperCase(),{x:0.5,y:1.35,w:2.6,h:0.36,align:'center',valign:'middle',fontFace:F,fontSize:10,bold:true,color:col,margin:0});
-      // KPI cards
-      const cards=[
-        ['LAUNCH WINDOW', b&&b.type!=='tbc'?range(b.from,b.to):'Dates to be confirmed'],
-        ['PRODUCTION', cp==null?(c.status==='tbc'?'TBC':'Not reported'):cp+'%'],
-        ['RESPONSIBLE', c.owner||'—'],
-        ['APPROVAL', (c.approval?APT[c.approval]:'—')+(c.approver?' · '+c.approver:'')+(c.approvedOn?' ('+c.approvedOn+')':'')],
-      ];
-      cards.forEach(([t,v],i)=>{const x=0.5+i*3.13;
+      const cards=[['PRODUCTION',ps?rngY(ps[0],ps[1]):'—',cp],['LAUNCH',ls?rngY(ls[0],ls[1]):'Dates to be confirmed'],['RESPONSIBLE',c.owner||'—'],['APPROVAL',(APT[c.approval||'']||'—')+(c.approver?' · '+c.approver:'')]];
+      cards.forEach(([t,v,p],i)=>{const x=0.5+i*3.13;
         sl.addShape(pres.shapes.ROUNDED_RECTANGLE,{x,y:1.95,w:2.93,h:1.05,rectRadius:0.1,fill:{color:ICE},line:{color:'DBE9F8',width:0.75}});
-        sl.addText(t,{x:x+0.2,y:2.05,w:2.6,h:0.26,fontFace:F,fontSize:9,bold:true,color:GREY,charSpacing:1.5,margin:0});
-        sl.addText(v,{x:x+0.2,y:2.33,w:2.6,h:0.5,fontFace:F,fontSize:t==='PRODUCTION'?22:13,bold:true,color:t==='PRODUCTION'?'8A6A1C':INK,valign:'top',margin:0,fit:'shrink'});
-        if(t==='PRODUCTION'&&cp!=null){
-          sl.addShape(pres.shapes.ROUNDED_RECTANGLE,{x:x+1.25,y:2.5,w:1.45,h:0.14,rectRadius:0.07,fill:{color:'EADFC2'},line:{type:'none'}});
-          if(cp>0)sl.addShape(pres.shapes.ROUNDED_RECTANGLE,{x:x+1.25,y:2.5,w:Math.max(0.14,1.45*cp/100),h:0.14,rectRadius:0.07,fill:{color:GOLD},line:{type:'none'}});
-        }
-      });
-      // deliverables table
-      const hdr=['Deliverable','Production','Launch','Responsible','Approval'].map(t=>({text:t,options:{bold:true,color:'FFFFFF',fill:{color:NAVY}}}));
-      const rows=[hdr];
-      items.forEach(i=>rows.push([
-        {text:[{text:i.name,options:{bold:true,breakLine:!!i.note}}].concat(i.note?[{text:i.note,options:{fontSize:9,color:GREY}}]:[])},
-        i.event?'—':(i.prod==null?'Not reported':i.prod+'%'),
-        i.event?'Event · '+(i.date||range(i.event,i.event)):(i.type==='launched'?'Launched · ':'')+range(i.from,i.to),
-        i.owner||'—',
-        (i.approval?APT[i.approval]:'—')+(i.approver?' · '+i.approver:''),
-      ]));
+        sl.addText(t+(t==='PRODUCTION'&&p!=null?`  ·  ${p}% DONE`:''),{x:x+0.2,y:2.05,w:2.6,h:0.26,fontFace:F,fontSize:9,bold:true,color:t==='PRODUCTION'?'8A6A1C':GREY,charSpacing:1.5,margin:0});
+        sl.addText(v,{x:x+0.2,y:2.33,w:2.6,h:0.42,fontFace:F,fontSize:13,bold:true,color:INK,valign:'top',margin:0,fit:'shrink'});
+        if(t==='PRODUCTION'&&p!=null){sl.addShape(pres.shapes.ROUNDED_RECTANGLE,{x:x+0.2,y:2.78,w:2.5,h:0.1,rectRadius:0.05,fill:{color:'EADFC2'},line:{type:'none'}});
+          if(p>0)sl.addShape(pres.shapes.ROUNDED_RECTANGLE,{x:x+0.2,y:2.78,w:Math.max(0.1,2.5*p/100),h:0.1,rectRadius:0.05,fill:{color:GOLD},line:{type:'none'}});}});
+      const rows=[['Deliverable','Production','Launch','Responsible','Approval'].map(t=>({text:t,options:{bold:true,color:'FFFFFF',fill:{color:NAVY}}}))];
+      items.forEach(i=>rows.push([{text:[{text:i.name,options:{bold:true,breakLine:!!i.note}}].concat(i.note?[{text:i.note,options:{fontSize:9,color:GREY}}]:[])},
+        i.event?'—':`${i.pFrom?rng(i.pFrom,i.pTo):'—'}${i.prod!=null?` · ${i.prod}%`:''}`,
+        i.event?'Event · '+(i.date?fdy(i.date):'TBC'):(i.launched?'Launched · ':'')+(i.lFrom?rngY(i.lFrom,i.lTo):'TBC'),
+        i.owner||'—',(APT[i.approval||'']||'—')+(i.approver?' · '+i.approver:'')]));
       (c.pending||[]).forEach(pn=>rows.push([{text:pn,options:{bold:true}},'—','Dates TBC','—','—']));
-      if(rows.length===1) rows.push([{text:'No deliverables defined yet',options:{color:GREY,italic:true}},'','','','']);
-      const rh=Math.min(0.42,3.6/rows.length);
-      sl.addTable(rows,{x:0.5,y:3.25,w:12.33,colW:[4.1,1.5,2.4,2.0,2.33],rowH:rh,fontFace:F,fontSize:rows.length>10?9:10.5,color:INK,valign:'middle',
-        border:{type:'solid',pt:0.5,color:LINE},fill:{color:'FFFFFF'},autoPage:false});
-      const nev=(c.evidence||[]).length+items.reduce((a,i)=>a+(i.evidence||[]).length,0);
-      sl.addText(nev?`Evidence: ${nev} item(s) – see following slide(s)`:'No evidence attached yet',{x:8.3,y:7.08,w:4.53,h:0.25,align:'right',fontFace:F,fontSize:9,bold:true,color:nev?KOC:GREY,margin:0});
-
-      /* evidence slides */
+      if(rows.length===1)rows.push([{text:'No deliverables defined yet',options:{color:GREY,italic:true}},'','','','']);
+      sl.addTable(rows,{x:0.5,y:3.25,w:12.33,colW:[3.9,2.1,2.4,1.8,2.13],rowH:Math.min(0.42,3.6/rows.length),fontFace:F,fontSize:rows.length>10?9:10.5,color:INK,valign:'middle',border:{type:'solid',pt:0.5,color:LINE},fill:{color:'FFFFFF'},autoPage:false});
       const evs=[...(c.evidence||[]).map(e=>({e,from:'Campaign'})),...items.flatMap(it=>(it.evidence||[]).map(e=>({e,from:it.name})))];
-      const imgs=evs.filter(v=>isImg(v.e));
-      const others=evs.filter(v=>!isImg(v.e));
-      for(const v of imgs){
+      sl.addText(evs.length?`Evidence: ${evs.length} item(s) – see following slide(s)`:'No evidence attached yet',{x:8.3,y:7.08,w:4.53,h:0.25,align:'right',fontFace:F,fontSize:9,bold:true,color:evs.length?KOC:GREY,margin:0});
+      for(const v of evs.filter(v=>isImg(v.e))){
         const s2=pres.addSlide();header(s2,`${c.name}  ·  EVIDENCE`,v.e.title||v.e.name||'Evidence',col);
         const src=v.e.data||await fetch(evSrc(v.e)).then(r=>r.blob()).then(bl=>new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(bl)}));
-        const [w,h]=await imgSize(src);const maxW=12.33,maxH=5.2,k=Math.min(maxW/w,maxH/h);
+        const [w,h]=await imgSize(src);const k=Math.min(12.33/w,5.2/h);
         s2.addImage({data:b64(src),x:(13.333-w*k)/2,y:1.35,w:w*k,h:h*k});
-        s2.addText(`Related to: ${v.from}`,{x:0.5,y:6.68,w:12.33,h:0.3,fontFace:F,fontSize:11,color:GREY,align:'center',margin:0});
-      }
+        s2.addText(`Related to: ${v.from}`,{x:0.5,y:6.68,w:12.33,h:0.3,fontFace:F,fontSize:11,color:GREY,align:'center',margin:0});}
+      const others=evs.filter(v=>!isImg(v.e));
       for(let k=0;k<others.length;k+=8){
         const s3=pres.addSlide();header(s3,`${c.name}  ·  EVIDENCE`,'Documents & links',col);
-        others.slice(k,k+8).forEach((v,j)=>{
-          const x=0.5+(j%2)*6.25,y=1.45+Math.floor(j/2)*1.35,isL=!!v.e.url;
+        others.slice(k,k+8).forEach((v,j)=>{const x=0.5+(j%2)*6.25,y=1.45+Math.floor(j/2)*1.35,isL=v.e.url!==undefined;
+          const url=isL?(/^https?:/i.test(v.e.url)?v.e.url:'https://'+v.e.url):(v.e.fileId&&ONLINE?location.origin+evSrc(v.e):'');
           s3.addShape(pres.shapes.ROUNDED_RECTANGLE,{x,y,w:6.0,h:1.15,rectRadius:0.1,fill:{color:ICE},line:{color:'DBE9F8',width:0.75}});
           s3.addShape(pres.shapes.ROUNDED_RECTANGLE,{x:x+0.2,y:y+0.27,w:0.85,h:0.6,rectRadius:0.08,fill:{color:col},line:{type:'none'}});
           s3.addText(isL?'LINK':String((v.e.mime||'FILE').split('/').pop()).slice(0,4).toUpperCase(),{x:x+0.2,y:y+0.27,w:0.85,h:0.6,align:'center',valign:'middle',fontFace:F,fontSize:11,bold:true,color:'FFFFFF',margin:0});
-          s3.addText(v.e.title||v.e.name||'Evidence',{x:x+1.25,y:y+0.15,w:4.6,h:0.4,fontFace:F,fontSize:13,bold:true,color:INK,margin:0,fit:'shrink',
-            ...(isL&&v.e.url?{hyperlink:{url:/^https?:/i.test(v.e.url)?v.e.url:'https://'+v.e.url,tooltip:'Open'}}:(v.e.fileId&&ONLINE?{hyperlink:{url:location.origin+evSrc(v.e),tooltip:'Open'}}:{}))});
-          s3.addText(isL?(v.e.url||''):(v.e.fileId&&ONLINE?location.origin+evSrc(v.e):`Attached in the roadmap (${v.e.name||'file'}) · open it from the ⓘ panel`),{x:x+1.25,y:y+0.55,w:4.6,h:0.3,fontFace:F,fontSize:9.5,color:KOC,margin:0,fit:'shrink'});
-          s3.addText(`Related to: ${v.from}`,{x:x+1.25,y:y+0.82,w:4.6,h:0.25,fontFace:F,fontSize:9,color:GREY,margin:0});
-        });
-      }
+          s3.addText(v.e.title||v.e.name||'Evidence',{x:x+1.25,y:y+0.15,w:4.6,h:0.4,fontFace:F,fontSize:13,bold:true,color:INK,margin:0,fit:'shrink',...(url?{hyperlink:{url,tooltip:'Open'}}:{})});
+          s3.addText(url||`Attached in the roadmap (${v.e.name||'file'}) · open it from the ⓘ panel`,{x:x+1.25,y:y+0.55,w:4.6,h:0.3,fontFace:F,fontSize:9.5,color:KOC,margin:0,fit:'shrink'});
+          s3.addText(`Related to: ${v.from}`,{x:x+1.25,y:y+0.82,w:4.6,h:0.25,fontFace:F,fontSize:9,color:GREY,margin:0});});}
     }
-    const t=new Date();
-    const fn=`ORT_Campaigns_Evidence_Pack_${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}.pptx`;
     let blob=await pres.write({outputType:'blob'});
     try{const z=await JSZip.loadAsync(await blob.arrayBuffer()),z2=new JSZip();
-        for(const k of Object.keys(z.files)){const f=z.files[k];if(!f.dir)z2.file(k,await f.async('uint8array'),{createFolders:false})}
-        blob=await z2.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.presentationml.presentation',compression:'DEFLATE'});}catch(e){console.error('zip clean',e)}
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();a.remove();
+      for(const k of Object.keys(z.files)){const f=z.files[k];if(!f.dir)z2.file(k,await f.async('uint8array'),{createFolders:false})}
+      blob=await z2.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.presentationml.presentation',compression:'DEFLATE'});}catch(e){}
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`ORT_Campaigns_Evidence_Pack_${TODAY}.pptx`;document.body.appendChild(a);a.click();a.remove();
   }catch(e){alert('PowerPoint export failed: '+e.message);console.error(e)}
-  finally{
-    document.body.classList.remove('exporting');
-    OPEN=prevOpen;FILTER=prevFilter;setView(prevView,true);
-    busy(false);
-  }
+  finally{OPEN=prevOpen;FILTER=prevFilter;setView(prevView,true);busy(false)}
 }
+
+/* =====================================================================
+   BOOT
+   ===================================================================== */
+if(DATA.version!==2)DATA=migrateV1(DATA);
+setView(VIEW,true);
+setTimeout(()=>document.body.classList.add('settled'),2500);
+(async()=>{
+  if(/^https?:/.test(location.protocol)){const ok=await loadOnline();if(ok==='locked'){showLock();return}}
+  document.body.classList.remove('booting');liveChip();draftCheck();
+  if(location.hash==='#edit')toggleEdit();
+  if(/^#d\d$/.test(location.hash))setTimeout(()=>openD(+location.hash[2]-1),300);
+})();
 </script>
 </body>
 </html>
