@@ -1022,7 +1022,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
    Data is edited from the page (✎ Edit). Dates are exact (YYYY-MM-DD).
    ===================================================================== */
 const PRISTINE = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
-let DATA = /*DATA-START*/{"version": 2, "statusDate": "19 Nov 2026", "launchName": "Every Second Matters launch", "launchDate": "2027-01-03", "sender": "Ofelia Gonzalez \u2013 ORT", "pageLink": "", "people": [], "campaigns": []}/*DATA-END*/;
+let DATA = /*DATA-START*/{"version": 2, "statusDate": "1 Dec 2026", "launchName": "Every Second Matters launch", "launchDate": "2027-01-24", "sender": "Ofelia Gonzalez – ORT", "pageLink": "", "people": [{"name": "Khaled Hadi", "phone": "", "email": ""}, {"name": "Sarah", "phone": "", "email": ""}, {"name": "Eman", "phone": "", "email": ""}, {"name": "Ofelia Gonzalez", "phone": "", "email": ""}, {"name": "Frank", "phone": "", "email": ""}, {"name": "Mariam Al Yousef", "phone": "", "email": ""}, {"name": "Fatema Al Boloushi", "phone": "", "email": ""}], "campaigns": []}/*DATA-END*/;
 let ORIG_JSON = JSON.stringify(DATA);
 let ONLINE=false, EDIT_PIN=null, VIEW_KEY='', EDIT=false, FILTER='all', OPEN=null, UNDO=[];
 try{EDIT_PIN=sessionStorage.getItem('ortPin')}catch(e){}
@@ -1647,7 +1647,8 @@ function migrateV1(d){
       n.items=(c.items||[]).map(it=>{const x={id:uid(),name:it.name};if(it.note)x.note=it.note;
         if(it.event!==undefined){let dd=ws(it.event);if(it.date&&/^\d+/.test(it.date)){const D=DT(dd);D.setDate(parseInt(it.date));dd=ISO(D)}Object.assign(x,{event:true,date:dd})}
         else{Object.assign(x,{prod:it.prod,lFrom:ws(it.from),lTo:we(it.to)});if(it.prod==null)delete x.prod;if(it.type==='launched')x.launched=true}
-        ['owner','approver','approval','approvedOn','evidence'].forEach(k=>{if(it[k])x[k]=it[k]});return x});
+        ['owner','approver','approval','approvedOn','evidence'].forEach(k=>{if(it[k])x[k]=it[k]});
+        if(it.label&&!/^(✓ ?)?(Launch|Live|Release|Launched|Delivered|Event)$/i.test(String(it.label).trim()))x.label=it.label;return x});
       return n})};
 }
 
