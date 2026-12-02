@@ -650,8 +650,8 @@ body:not(.editmode) .apq{display:none}
       <button onclick="openSendTL()" title="Send dates to the team leader">📤 Send to TL</button>
       <button onclick="openSettings()" title="People & settings">👥 People</button>
       <span class="eb-sep"></span>
-      <button class="pri" id="saveBtn" onclick="saveAll()">💾 Save</button>
-      <button class="done" onclick="toggleEdit()">Done ✓</button>
+      <button class="pri" id="saveBtn" onclick="saveAll()" title="Save and finish editing">💾 Save &amp; finish</button>
+      <button class="done" onclick="toggleEdit()" title="Leave edit mode">Exit</button>
     </div>
   </div>
   <div class="rhint noexport" id="rhint"><span class="ph" id="rhIcon"></span><span id="rhText"></span><button onclick="hideHint()" aria-label="Close">×</button></div>
@@ -1286,7 +1286,7 @@ function renderChart(){
   let mo='',wk='',grid='',d=DT(T.s),k=0;
   const MC=["#0A2A5E","#123D7E","#0B5CAD","#2A6FB8","#4A86C5","#1E4F8F"];
   while(ISO(d)<=T.e){const f=ISO(d),l=DT(f);l.setMonth(l.getMonth()+1,0);const L=ISO(l)>T.e?T.e:ISO(l);
-    mo+=`<div class="m" style="left:calc(${X(f)}% + 2px);width:calc(${Wd(f,L)}% - 4px);background:${MC[k++%MC.length]}">${Wd(f,L)*PXD*T.n/100>70?MSL[d.getMonth()].toUpperCase()+(d.getMonth()===0||k===1?' '+d.getFullYear():''):MS[d.getMonth()].toUpperCase()}</div>`;
+    mo+=`<div class="m" style="left:calc(${X(f)}% + 2px);width:calc(${Wd(f,L)}% - 4px);background:${MC[k++%MC.length]}">${(()=>{const w=Wd(f,L)*PXD*T.n/100;return w>130?MSL[d.getMonth()].toUpperCase()+' '+d.getFullYear():w>60?MS[d.getMonth()].toUpperCase()+' '+d.getFullYear():MS[d.getMonth()].toUpperCase()+" '"+String(d.getFullYear()).slice(2)})()}</div>`;
     grid+=`<i class="mo" style="left:${X(f)}%"></i>`;d=DT(f);d.setMonth(d.getMonth()+1,1);}
   d=DT(T.s);while(d.getDay()!==0)d.setDate(d.getDate()+1);
   const stepW=7*PXD>=46?1:7*PXD>=23?2:4;let wi=0;
@@ -1506,9 +1506,10 @@ function markDirty(){const d=document.getElementById('dirty');if(!d)return;d.tex
 function saveDraft(){try{localStorage.setItem(DRAFT_KEY,JSON.stringify(DATA))}catch(e){}}
 function clearDraft(){try{localStorage.removeItem(DRAFT_KEY)}catch(e){}}
 async function saveAll(){
-  const prev=DATA.statusDate;DATA.statusDate=fdy(TODAY);
-  if(ONLINE){const ok=await saveOnline();if(!ok)DATA.statusDate=prev;}
+  const prev=DATA.statusDate;DATA.statusDate=fdy(TODAY);let ok=true;
+  if(ONLINE){ok=await saveOnline();if(!ok)DATA.statusDate=prev;}
   else{downloadFile();ORIG_JSON=JSON.stringify(DATA);clearDraft();render();toast('Saved as a new file – that file is now your latest version',null,null,6000)}
+  if(ok&&EDIT){closeAll();toggleEdit()} // saving also finishes edit mode
 }
 function toggleEdit(){
   if(EDIT&&isDirty()&&confirm('You have unsaved changes. Save them now?\n\n(Cancel = leave edit mode; changes stay on screen and in the draft)'))saveAll();
@@ -1640,27 +1641,33 @@ function tlItems(scope){const out=[];DATA.campaigns.forEach((c,ci)=>{const rows=
     const has=it.event?it.date:(it.lFrom||it.pFrom);if(!has)return;
     if(scope==='pending'&&(it.approval==='approved'||it.launched))return;rows.push({it,ii})});
   if(rows.length)out.push({c,ci,rows})});return out}
+const ST_TXT=it=>it.launched?'✅ launched':it.approval==='approved'?'✅ approved':it.approval==='changes'?'✏️ changes requested':it.approval==='pending'?'⏳ awaiting approval':'⚠️ not approved yet';
 function tlText(scope){
   const g=tlGreet(),groups=tlItems(scope),link=pageLink();
-  const line=it=>it.event?`• ${it.name} – ${it.date?fd(it.date):'TBC'}`:`• ${it.name} – Launch ${it.lFrom?rng(it.lFrom,it.lTo):'TBC'}${scope==='all'&&it.pFrom?` (prod. ${rng(it.pFrom,it.pTo)})`:''}`;
-  const mark=it=>scope==='all'?(it.launched?' ✓ launched':it.approval==='approved'?' ✓ approved':''):(it.approval==='changes'?' – changes requested':'');
-  const body=groups.map(({c,rows})=>`*${c.name}*${c.status==='tbc'?' (tentative)':''}\n`+rows.map(({it})=>line(it)+mark(it)).join('\n')).join('\n\n');
-  return `Dear ${g||'Sir'},\n\n${scope==='pending'?'Dates pending your approval':'Awareness campaigns – production & launch dates'} (as of ${fd(TODAY)}):\n\n${body||'(nothing pending)'}\n\n${scope==='pending'?'Kindly reply "Approved" or let us know any changes.\n':''}${link?`Full roadmap: ${link}\n`:''}\n${DATA.sender||'ORT Team'}`;
+  const all=groups.flatMap(x=>x.rows.map(r=>r.it));
+  const n=f=>all.filter(f).length;
+  const okN=n(i=>i.launched||i.approval==='approved'),pendN=all.length-okN;
+  const line=it=>{const when=it.event?(it.date?fd(it.date):'TBC'):`Launch ${it.lFrom?rng(it.lFrom,it.lTo):'TBC'}`;
+    const prod=!it.event&&it.prod!=null&&it.prod<100&&!it.launched?` · ${it.prod}% produced`:'';
+    return `• ${it.name} – ${when}${prod} · ${ST_TXT(it)}`};
+  const body=groups.map(({c,rows})=>`*${c.name}*${c.status==='tbc'?' (tentative)':''}\n`+rows.map(({it})=>line(it)).join('\n')).join('\n\n');
+  const head=scope==='all'?`Summary of the awareness campaigns (as of ${fd(TODAY)}):\n✅ ${okN} approved/launched · ⏳ ${pendN} pending your approval`:`Dates pending your approval (as of ${fd(TODAY)}): ${pendN} item(s)`;
+  return `Dear ${g||'Sir'},\n\n${head}\n\n${body||'(nothing pending)'}\n\n${pendN?'Kindly reply "Approved" for the pending dates or let us know any changes.\n':''}${link?`Full roadmap: ${link}\n`:''}\n${DATA.sender||'ORT Team'}`;
 }
 function openSendTL(){
-  const M=document.getElementById('mdl'),F=M.querySelector('form');let scope='pending';
+  const M=document.getElementById('mdl'),F=M.querySelector('form');let scope='all';
   const to=tlName(),p=person(to);
   const draw=()=>{const n=tlItems(scope).reduce((a,g)=>a+g.rows.length,0);
     F.innerHTML=`<div class="mic">📤</div><h3>Send to team leader</h3><p>${to?`To <b>${esc(to)}</b>${p.phone?' · WhatsApp '+esc(p.phone):' · no WhatsApp saved'}${p.email?' · '+esc(p.email):''}`:'Choose the team leader in 👥 People &amp; settings first.'}</p>
-    <div class="seg" style="align-self:flex-start"><button type="button" class="${scope==='pending'?'on':''}" data-s="pending">⏳ Pending only</button><button type="button" class="${scope==='all'?'on':''}" data-s="all">📅 All dates</button></div>
+    <div class="seg" style="align-self:flex-start"><button type="button" class="${scope==='all'?'on':''}" data-s="all">📋 Full summary</button><button type="button" class="${scope==='pending'?'on':''}" data-s="pending">⏳ Pending only</button></div>
     <label>Message (${n} item${n===1?'':'s'}) – you can edit it<textarea rows="12" style="font-family:inherit;font-size:12.5px;border:1.5px solid #D5DCE6;border-radius:12px;padding:10px;resize:vertical;text-transform:none;letter-spacing:0;font-weight:500;color:#0F172A">${esc(tlText(scope))}</textarea></label>
-    <label class="chk" style="text-transform:none;letter-spacing:0;font-size:12.5px;color:#334155;flex-direction:row;align-items:center;gap:8px"><input type="checkbox" checked style="width:auto"> Mark these items as “Dates awaiting approval”</label>
+    <label class="chk" style="text-transform:none;letter-spacing:0;font-size:12.5px;color:#334155;flex-direction:row;align-items:center;gap:8px"><input type="checkbox" checked style="width:auto"> Mark the items not approved yet as “Dates awaiting approval”</label>
     <div class="mbtn"><button type="button" class="mc">Cancel</button><button type="button" class="mo em" style="background:#0A2A5E" ${to?'':'disabled'}>✉ Email</button><button type="button" class="mo wa" style="background:#1F8F5A;border-color:#1F8F5A" ${to?'':'disabled'}>WhatsApp</button></div>`;
     F.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{scope=b.dataset.s;draw()});
     F.querySelector('.mc').onclick=()=>M.classList.remove('on');
     const send=kind=>{const txt=F.querySelector('textarea').value,mark=F.querySelector('input[type=checkbox]').checked;
       if(kind==='wa')window.open(`https://wa.me/${waNum(p.phone)}?text=${encodeURIComponent(txt)}`,'_blank');
-      else{const a=document.createElement('a');a.href=`mailto:${encodeURIComponent(p.email||'')}?subject=${encodeURIComponent(scope==='pending'?'Awareness campaigns – dates pending your approval':'Awareness campaigns – production & launch dates')}&body=${encodeURIComponent(txt.replace(/\*/g,''))}`;a.click()}
+      else{const a=document.createElement('a');a.href=`mailto:${encodeURIComponent(p.email||'')}?subject=${encodeURIComponent(scope==='pending'?'Awareness campaigns – dates pending your approval':'Awareness campaigns – status summary & dates for approval')}&body=${encodeURIComponent(txt.replace(/\*/g,''))}`;a.click()}
       if(mark){pushUndo();let k=0;tlItems(scope).forEach(({c,rows})=>rows.forEach(({it})=>{if(it.approval!=='approved'&&!it.launched){it.approval='pending';it.requestedOn=TODAY;if(!it.approver)it.approver=to;k++}}));changed();
         toast(`${kind==='wa'?'WhatsApp':'Email'} opened for ${to} – ${k} item(s) marked “Dates awaiting approval”`,null,null,6000)}
       M.classList.remove('on')};
