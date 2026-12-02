@@ -583,6 +583,8 @@ body.booting #page{visibility:hidden}
 .mbtn .mo{background:linear-gradient(120deg,#0A2A5E,#0B5CAD);border-color:#0A2A5E;color:#fff}
 .mbtn .mo:disabled{opacity:.6}
 .pbar.sum,.lbar.sum{cursor:default!important;outline:none!important}
+body:not(.editmode) .apq{display:none}
+.apq{font-size:11px!important}
 </style>
 </head>
 <body>
@@ -1265,8 +1267,9 @@ function renderChart(){
     mo+=`<div class="m" style="left:calc(${X(f)}% + 2px);width:calc(${Wd(f,L)}% - 4px);background:${MC[k++%MC.length]}">${Wd(f,L)*PXD*T.n/100>70?MSL[d.getMonth()].toUpperCase()+(d.getMonth()===0||k===1?' '+d.getFullYear():''):MS[d.getMonth()].toUpperCase()}</div>`;
     grid+=`<i class="mo" style="left:${X(f)}%"></i>`;d=DT(f);d.setMonth(d.getMonth()+1,1);}
   d=DT(T.s);while(d.getDay()!==0)d.setDate(d.getDate()+1);
+  const stepW=7*PXD>=46?1:7*PXD>=23?2:4;let wi=0;
   while(ISO(d)<=T.e){const s=ISO(d);if(d.getDate()!==1)grid+=`<i style="left:${X(s)}%"></i>`;
-    if(7*PXD>26&&X(s)>1.2&&X(s)<98.8)wk+=`<span style="left:${X(s)}%">${fd(s)}</span>`;d.setDate(d.getDate()+7);}
+    if(wi++%stepW===0&&X(s)>1.2&&X(s)<98.8)wk+=`<span style="left:${X(s)}%">${fd(s)}</span>`;d.setDate(d.getDate()+7);}
   if(TODAY>=T.s&&TODAY<=T.e)grid+=`<div class="now" style="left:${(dDiff(T.s,TODAY)+.5)/T.n*100}%"><span>TODAY</span></div>`;
 
   let h=`<div class="thead"><div class="colh">CAMPAIGN</div><div class="colh o">RESPONSIBLE · APPROVAL</div><div class="colh p">PRODUCTION</div><div><div class="mrow">${mo}</div><div class="wrow">${wk}</div></div></div>
@@ -1285,7 +1288,7 @@ function renderChart(){
     h+=`<div class="camp ${OPEN.has(c.id)?'open':''} ${FILTER!=='all'&&c.status!==FILTER?'hide':''}" data-ci="${ci}" style="${vars(c)};--d:${ci*.1}s">
       <div class="trow main" onclick="rowClick(event,${ci})">
         <div class="name"><div class="num">${ci+1}</div><div><div class="title">${esc(c.name)}${clip(ci,nev)}</div><span class="st"><i></i>${esc(stOf(c))}</span></div>
-          <div class="ctl noexport"><div class="chev">▶</div><button class="spot" title="Campaign details" onclick="event.stopPropagation();openD(${ci})">i</button></div></div>
+          <div class="ctl noexport"><div class="chev">▶</div><button class="spot apq" title="Request date approval for the whole campaign" onclick="event.stopPropagation();openCamp(${ci},true)">📨</button><button class="spot" title="Campaign details" onclick="event.stopPropagation();openD(${ci})">i</button></div></div>
         ${ownHTML(c)}
         ${c.status==="tbc"&&!deliv(c).length?`<div class="pr na"><div class="pb"></div><span>TBC</span></div>`:prodHTML(cp)}
         <div class="track sum">${tr}</div>
@@ -1549,7 +1552,8 @@ function pageLink(){return DATA.pageLink||(/^https?:/.test(location.protocol)?lo
 function apMessage(ci,ii){
   const c=DATA.campaigns[ci],list=ii<0?(c.items||[]):[c.items[ii]],o=tgt(ci,ii);
   const to=o.approver||o.owner||(ii>=0?(c.approver||c.owner):'')||'';
-  const lines=list.map(it=>it.event?`• ${it.name}: ${it.date?fdy(it.date):'TBC'}`:`• ${it.name}\n   – Production: ${rngY(it.pFrom,it.pTo)}${it.prod!=null?` (${it.prod}% done)`:''}\n   – Launch: ${rngY(it.lFrom,it.lTo)}`).join('\n');
+  const ok=it=>ii<0&&it.approval==='approved'?' ✓ (already approved)':'';
+  const lines=list.map(it=>it.event?`• ${it.name}: ${it.date?fdy(it.date):'TBC'}${ok(it)}`:`• ${it.name}${ok(it)}\n   – Production: ${rngY(it.pFrom,it.pTo)}${it.prod!=null?` (${it.prod}% done)`:''}\n   – Launch: ${rngY(it.lFrom,it.lTo)}`).join('\n');
   const link=pageLink();const resp=o.owner||c.owner;
   const body=`Dear ${to?to.split(/\s+/)[0]:'colleague'},\n\nKindly review and approve the proposed dates for the ${c.name} awareness campaign${ii>=0?` – ${c.items[ii].name}`:''}:\n\n${lines}\n${resp?`\nResponsible: ${resp}\n`:''}\nPlease reply "Approved" or let us know any changes.${link?`\n\nRoadmap: ${link}`:''}\n\nThank you,\n${DATA.sender||'ORT Team'}`;
   const subject=`Approval request – ${c.name}${ii>=0?': '+c.items[ii].name:''} (production & launch dates)`;
@@ -1626,7 +1630,7 @@ function addItem(ci,ev){pushUndo();const c=DATA.campaigns[ci];c.items=c.items||[
 function delItem(ci,ii){if(!confirm('Delete this item?'))return;pushUndo();DATA.campaigns[ci].items.splice(ii,1);closePanel();changed()}
 
 /* ---- campaign panel ---- */
-function openCamp(ci){
+function openCamp(ci,focusAp){
   const c=DATA.campaigns[ci];
   const html=`<div class="ph2"><button class="x" onclick="closePanel()">×</button><small>CAMPAIGN ${ci+1}</small><input class="big" data-f="name" value="${esc(c.name)}"></div>
   <div class="pb2">
@@ -1651,6 +1655,7 @@ function openCamp(ci){
     if(f==='color')PANEL.setAttribute('style',vars(c));
   });
   bindEv(ci,-1);
+  if(focusAp)setTimeout(()=>{const a=PANEL.querySelector('#apsec');if(a)a.scrollIntoView({behavior:'smooth'})},300);
 }
 function addCamp(){pushUndo();const c={id:uid(),name:'NEW CAMPAIGN',color:'#4A86C5',status:'sched',items:[]};DATA.campaigns.push(c);OPEN.add(c.id);changed();openCamp(DATA.campaigns.length-1);
   setTimeout(()=>{const i=PANEL.querySelector('input.big');i.focus();i.select()},350)}
@@ -1694,11 +1699,20 @@ function importFile(){const f=document.createElement('input');f.type='file';f.ac
 function apQueue(){const q=[];DATA.campaigns.forEach((c,ci)=>(c.items||[]).forEach((it,ii)=>{
   if(['tosend','pending','changes'].includes(it.approval)||(it.approver&&!it.approval))q.push({ci,ii,c,it})}));return q}
 function openApprovals(){
-  const q=apQueue(),order={tosend:0,changes:1,'':2,pending:3};q.sort((a,b)=>(order[a.it.approval||'']??9)-(order[b.it.approval||'']??9));
-  const html=`<div class="ph2" style="--c:#0B5CAD;--cd:#061B3F"><button class="x" onclick="closePanel()">×</button><small>DATE APPROVALS</small><div style="font-size:20px;font-weight:800;margin-top:4px">${q.length} item(s) to follow up</div></div>
-  <div class="pb2"><div class="sec">${q.map(({ci,ii,c,it})=>`<div class="aprow"><span class="sw" style="background:${c.color}"></span><div class="t" style="cursor:pointer" onclick="openItem(${ci},${ii})"><b>${esc(it.name)}</b><small>${esc(c.name)} · Launch ${it.lFrom?rng(it.lFrom,it.lTo):it.date?fd(it.date):'TBC'}</small>${apvHTML(it)}</div>
-    <button class="wa" onclick="sendAp('wa',${ci},${ii})">WA</button><button class="em" onclick="sendAp('em',${ci},${ii})">✉</button><button class="ok" onclick="setAp(${ci},${ii},'approved')">✓</button></div>`).join('')||'<div class="hint2">Nothing pending. Set an approver on a deliverable to request approval.</div>'}</div>
-  <div class="hint2">WA = WhatsApp message with the dates already written · ✉ = email · ✓ = mark approved when they reply.</div></div>
+  const q=apQueue();
+  const camps=DATA.campaigns.map((c,ci)=>({c,ci,items:(c.items||[]).map((it,ii)=>({it,ii})).filter(x=>x.it.event?x.it.date:(x.it.lFrom||x.it.pFrom))})).filter(x=>x.items.length);
+  const cnt=(arr,st)=>arr.filter(x=>(x.it.approval||'')===st).length;
+  const html=`<div class="ph2" style="--c:#0B5CAD;--cd:#061B3F"><button class="x" onclick="closePanel()">×</button><small>DATE APPROVALS</small><div style="font-size:20px;font-weight:800;margin-top:4px">Request by campaign or by deliverable</div></div>
+  <div class="pb2">
+  ${camps.map(({c,ci,items})=>{const to=c.approver||c.owner;const qi=q.filter(x=>x.ci===ci);
+    return `<div class="sec" style="${vars(c)}"><div class="aprow" style="border:none;padding-top:0"><span class="sw" style="background:${c.color}"></span>
+      <div class="t"><b>${esc(c.name)}</b><small>${items.length} item(s) with dates · ✓ ${cnt(items,'approved')} · ⏳ ${cnt(items,'pending')} · ⚠ ${cnt(items,'tosend')+cnt(items,'changes')}</small>
+      <small>${to?'To: <b>'+esc(to)+'</b>':'<a href="#" onclick="openCamp('+ci+',true);return false">Set the campaign approver →</a>'}</small></div></div>
+      <div class="apbtns"><button class="wa" onclick="sendAp('wa',${ci},-1)" ${to?'':'disabled'}>WhatsApp – whole campaign</button><button class="em" onclick="sendAp('em',${ci},-1)" ${to?'':'disabled'}>Email</button><button onclick="setAp(${ci},-1,'approved')">✓ All approved</button></div>
+      ${qi.length?`<div style="margin-top:10px">${qi.map(({ii,it})=>`<div class="aprow"><div class="t" style="cursor:pointer" onclick="openItem(${ci},${ii})"><b>${esc(it.name)}</b><small>Launch ${it.lFrom?rng(it.lFrom,it.lTo):it.date?fd(it.date):'TBC'}</small>${apvHTML(it)}</div>
+        <button class="wa" onclick="sendAp('wa',${ci},${ii})">WA</button><button class="em" onclick="sendAp('em',${ci},${ii})">✉</button><button class="ok" onclick="setAp(${ci},${ii},'approved')">✓</button></div>`).join('')}</div>`:''}
+    </div>`}).join('')||'<div class="hint2">No campaigns with dates yet.</div>'}
+  <div class="hint2">“WhatsApp – whole campaign” sends ONE message with the production and launch dates of every deliverable in that campaign (already-approved items are marked as such) and sets the rest to “Dates awaiting approval”. WA / ✉ / ✓ on each line do the same for a single deliverable.</div></div>
   <div class="pf"><button onclick="undo()" title="Undo last change">↶ Undo</button><span style="flex:1"></span><button onclick="closePanel()">Close</button><button class="pri" onclick="saveAll()">💾 Save</button></div>`;
   openPanel(html,'',{t:'ap'});
 }
