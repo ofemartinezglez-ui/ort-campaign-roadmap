@@ -4150,26 +4150,31 @@ function openNotify(beforeJSON){
 function tlName(){if(DATA.tl)return DATA.tl;const n={};DATA.campaigns.forEach(c=>[c,...(c.items||[])].forEach(o=>{if(o.approver)n[o.approver]=(n[o.approver]||0)+1}));return Object.entries(n).sort((a,b)=>b[1]-a[1])[0]?.[0]||''}
 function tlGreet(){if(DATA.tlGreet)return DATA.tlGreet;const n=tlName();return /khaled hadi/i.test(n)?'Bu Hadi':(n.split(/\s+/)[0]||'')}
 function tlItems(scope){const out=[];DATA.campaigns.forEach((c,ci)=>{const rows=[];(c.items||[]).forEach((it,ii)=>{
-    const has=it.event?it.date:(it.lFrom||it.pFrom);if(!has)return;
-    if(scope==='pending'&&(it.approval==='approved'||it.launched))return;rows.push({it,ii})});
-  if(rows.length)out.push({c,ci,rows})});return out}
+    if(scope==='pending'){const has=it.event?it.date:(it.lFrom||it.pFrom);if(!has||it.approval==='approved'||it.launched)return}
+    rows.push({it,ii})});
+  out.push({c,ci,rows})});return out}
+function campNote(c){const it=c.items||[],pend=c.pending||[];
+  if(!it.length)return 'Dates to be confirmed'+(pend.length?` (${pend.join(', ')})`:'');
+  if(it.length&&it.every(i=>i.launched))return '✅ Launched – nothing pending';
+  if(it.length&&it.every(i=>i.launched||i.approval==='approved'))return '✅ All dates approved – nothing pending';
+  return (STATUS[c.status]?.txt||'')+' – no dates pending approval'}
 const ST_TXT=it=>it.launched?'✅ launched':it.approval==='approved'?'✅ dates approved':it.approval==='changes'?'✏️ date changes requested':it.approval==='pending'?'⏳ dates awaiting approval':'⚠️ dates not approved yet';
 function tlText(scope){
   const g=tlGreet(),groups=tlItems(scope),link=pageLink();
   const all=groups.flatMap(x=>x.rows.map(r=>r.it));
   const n=f=>all.filter(f).length;
   const okN=n(i=>i.launched||i.approval==='approved'),pendN=all.length-okN;
-  const line=it=>{const when=it.event?(it.date?fd(it.date):'TBC'):`Launch ${it.lFrom?rng(it.lFrom,it.lTo):'TBC'}`;
+  const line=it=>{const when=it.event?(it.date?fd(it.date):'date TBC'):`Launch ${it.lFrom?rng(it.lFrom,it.lTo):'TBC'}`;
     const prod=!it.event&&it.prod!=null&&it.prod<100&&!it.launched?` · ${it.prod}% produced`:'';
     return `• ${it.name} – ${when}${prod} · ${ST_TXT(it)}`};
-  const body=groups.map(({c,rows})=>`*${c.name}*${c.status==='tbc'?' (tentative)':''}\n`+rows.map(({it})=>line(it)).join('\n')).join('\n\n');
+  const body=groups.map(({c,rows})=>`*${c.name}*${c.status==='tbc'?' (tentative)':''}\n`+(rows.length?rows.map(({it})=>line(it)).join('\n'):'• '+campNote(c))+(!rows.length||scope==='pending'?'':(c.pending||[]).map(x=>`\n• ${x} – dates to be confirmed`).join(''))).join('\n\n');
   const head=scope==='all'?`Summary of the awareness campaigns (as of ${fd(TODAY)}):\n✅ ${okN} with dates approved/launched · ⏳ ${pendN} with dates pending your approval`:`Dates pending your approval (as of ${fd(TODAY)}): ${pendN} deliverable(s)`;
   return `Dear ${g||'Sir'},\n\n${head}\n\n${body||'(nothing pending)'}\n\n${pendN?'Kindly reply "Approved" for the pending dates or let us know any date changes.\n':''}${link?`Full roadmap: ${link}\n`:''}\n${DATA.sender||'ORT Team'}`;
 }
 function openSendTL(){
   const M=document.getElementById('mdl'),F=M.querySelector('form');let scope='all';
   const to=tlName(),p=person(to);
-  const draw=()=>{const n=tlItems(scope).reduce((a,g)=>a+g.rows.length,0);
+  const draw=()=>{const n=tlItems(scope).reduce((a,g)=>a+g.rows.length,0);/*items*/
     F.innerHTML=`<div class="mic">📤</div><h3>Send to team leader</h3><p>${to?`To <b>${esc(to)}</b>${p.phone?' · WhatsApp '+esc(p.phone):' · no WhatsApp saved'}${p.email?' · '+esc(p.email):''}`:'Choose the team leader in 👥 People &amp; settings first.'}</p>
     <div class="seg" style="align-self:flex-start"><button type="button" class="${scope==='all'?'on':''}" data-s="all">📋 Full summary</button><button type="button" class="${scope==='pending'?'on':''}" data-s="pending">⏳ Pending only</button></div>
     <label>Message (${n} item${n===1?'':'s'}) – you can edit it<textarea rows="12" style="font-family:inherit;font-size:12.5px;border:1.5px solid #D5DCE6;border-radius:12px;padding:10px;resize:vertical;text-transform:none;letter-spacing:0;font-weight:500;color:#0F172A">${esc(tlText(scope))}</textarea></label>
