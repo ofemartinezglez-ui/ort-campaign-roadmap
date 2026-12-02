@@ -617,13 +617,14 @@ body.vlist .listv{display:grid!important;columns:auto!important;grid-template-co
 .apstack .ok,.aplg .ok{background:#2E9E6B}.apstack .pend,.aplg .pend{background:#D9A520}.apstack .none,.aplg .none{background:#CBD5E1}
 .aplg{display:flex;gap:12px;margin-top:6px;font-size:11px;font-weight:700;color:#475569;flex-wrap:wrap}
 .aplg span{display:flex;align-items:center;gap:5px}.aplg i{width:8px;height:8px;border-radius:50%;display:inline-block}
-.lc4{display:flex;flex-direction:column;background:#fff;border-radius:18px;border:1px solid #E6EBF2;border-top:4px solid var(--c);box-shadow:0 8px 22px -16px rgba(10,42,94,.3);overflow:hidden;min-width:0}
+.lc4{display:flex;flex-direction:column;background:#fff;border-radius:14px;border:1px solid #E3E8EF;border-top:3px solid var(--c);box-shadow:none;overflow:hidden;min-width:0}
 .lc4.hide{display:none}
 .lc4.open{grid-column:1/-1}
-.lc4.tent{border-top-style:dashed}
-.l4-h{display:flex;align-items:center;gap:12px;padding:14px 16px 10px}
-.l4-n{flex:0 0 34px;height:34px;border-radius:10px;background:var(--c);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px}
-.lc4.tent .l4-n{background:repeating-linear-gradient(135deg,var(--cm) 0 6px,var(--c) 6px 12px)}
+.lc4.tent{border-top-color:#CBD5E1}
+.l4-h{display:flex;align-items:center;gap:12px;padding:14px 16px 10px;cursor:pointer}
+.l4-t .clip{margin-left:6px;vertical-align:middle}
+.l4-n{flex:0 0 32px;height:32px;border-radius:8px;background:var(--c);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px}
+.lc4.tent .l4-n{background:#CBD5E1;color:#475569}
 .l4-t{flex:1;min-width:0}
 .l4-t b{display:block;font-size:15px;font-weight:800;color:#0F172A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .l4-t span{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:#64748B}
@@ -634,7 +635,7 @@ body.vlist .listv{display:grid!important;columns:auto!important;grid-template-co
 .l4-main{padding:0 16px 14px;display:flex;flex-direction:column;gap:12px}
 .lc4.open .l4-main{display:grid;grid-template-columns:1.3fr 1fr 1fr;align-items:center;gap:16px}
 .l4-s{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.l4-s>div{background:#F5F7FA;border-radius:12px;padding:8px 11px;min-width:0}
+.l4-s>div{background:#F6F8FA;border-radius:8px;padding:8px 11px;min-width:0}
 .l4-s small,.l4-ap small{display:block;font-size:9.5px;font-weight:800;letter-spacing:1.2px;color:#64748B}
 .l4-s b{display:block;font-size:14.5px;color:#0F172A}
 .l4-s em{display:block;font-style:normal;font-size:11px;color:#64748B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -646,11 +647,11 @@ body.vlist .listv{display:grid!important;columns:auto!important;grid-template-co
 .mut{color:#94A3B8}
 .l4-tg{margin-top:auto;border:none;border-top:1px solid #EEF2F7;background:#FAFBFD;color:#0A2A5E;font-weight:800;font-size:12.5px;padding:10px;cursor:pointer;font-family:inherit}
 .l4-tg:hover:not(:disabled){background:#EEF3FA}.l4-tg:disabled{color:#94A3B8;cursor:default}
-.dtab{margin:0 16px 14px;border:1px solid #EEF2F7;border-radius:12px;overflow:hidden}
+.dtab{margin:0 16px 14px;border:1px solid #EEF2F7;border-radius:8px;overflow:hidden}
 .dt-h,.dt-r{display:grid;grid-template-columns:2.2fr 1.3fr 1.1fr 1.2fr 1.3fr;gap:12px;align-items:center;padding:9px 14px}
 .dt-h{background:#F5F7FA;font-size:9.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#64748B}
 .dt-r{border-top:1px solid #EEF2F7;font-size:12.5px;color:#334155}
-.dt-r:nth-child(odd){background:#FCFDFE}
+
 .dt-n{display:flex;gap:10px;align-items:flex-start;min-width:0}.dt-n .apd{margin-top:5px;flex:0 0 auto}
 .dt-n b{font-size:13px;color:#0F172A}.dt-n small,.dt-c small{display:block;font-size:11px;color:#64748B}
 .dt-c{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
@@ -3794,10 +3795,9 @@ function renderList(){
         <div class="dt-c" data-h="Responsible">${i.owner?`<span class="av sm">${esc(initials(i.owner))}</span>${esc(i.owner)}`:'<span class="mut">—</span>'}</div>
         <div class="dt-c" data-h="Date approval"><span class="st2 ${apCls(i)}">${apShort(i)}</span></div></div>`};
     return `<div class="lc4 ${open?'open':''} ${c.status==='tbc'?'tent':''} ${FILTER!=='all'&&c.status!==FILTER?'hide':''}" style="${vars(c)}">
-      <div class="l4-h">
+      <div class="l4-h" ${(items.length+pend.length)?`onclick="toggleListCard(this,'${c.id}')"`:''}>
         <div class="l4-n">${ix+1}</div>
-        <div class="l4-t"><b>${esc(c.name)}</b><span><i></i>${esc(stOf(c))}${nev?` · 📎 ${nev}`:''}</span></div>
-        <button class="l4-i noexport" onclick="openD(${ix})" title="Details & evidence">i</button>
+        <div class="l4-t"><b>${esc(c.name)}${clip(ix,nev)}</b><span><i></i>${esc(stOf(c))}</span></div>
         <div class="l4-r" title="Production">${c.status==='tbc'&&!deliv(c).length?ringC(null,c.color):ringC(cp,c.color)}</div>
       </div>
       <div class="l4-main">
