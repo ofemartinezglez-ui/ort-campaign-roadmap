@@ -4497,13 +4497,15 @@ function draftCheck(){try{const d=localStorage.getItem(DRAFT_KEY);
 /* =====================================================================
    EXPORTS – PNG, PDF, PowerPoint evidence pack
    ===================================================================== */
-async function snap(jpeg,node,full=true){
+let SNAPINFO=null;
+async function snap(jpeg,node,full=true,measure=null){
   const wasEdit=EDIT;if(EDIT){EDIT=false;document.body.classList.remove('editmode');renderChart()}
   if(!OPEN)OPEN=new Set();const keepOpen=new Set(OPEN),keepAll=new Set(LISTALL);
   if(full)DATA.campaigns.forEach(c=>{OPEN.add(c.id);LISTALL.add(c.id)});
   document.body.classList.add('exporting');closeAll();render();
   await new Promise(r=>setTimeout(r,350));
   node=node||document.getElementById('page');
+  SNAPINFO=measure?measure(node):null;
   try{const o={pixelRatio:2,backgroundColor:'#F1F5FB',width:node.scrollWidth,height:node.scrollHeight,quality:.92,filter:n=>!(n.classList&&n.classList.contains('noexport'))};
     return await (jpeg?htmlToImage.toJpeg(node,o):htmlToImage.toPng(node,o));}
   finally{document.body.classList.remove('exporting');OPEN.clear();keepOpen.forEach(x=>OPEN.add(x));LISTALL.clear();keepAll.forEach(x=>LISTALL.add(x));if(wasEdit){EDIT=true;document.body.classList.add('editmode')}render()}
@@ -4511,10 +4513,39 @@ async function snap(jpeg,node,full=true){
 const fname=ext=>`ORT_Campaign_Roadmap_${TODAY}.${ext}`;
 async function exportPNG(){busy(true);try{const url=await snap();const a=document.createElement('a');a.href=url;a.download=fname('png');a.click()}catch(e){alert('Export failed: '+e.message)}busy(false)}
 async function exportPDF(){busy(true);try{
-  const url=await snap(true);const img=new Image();img.src=url;await img.decode();
-  const w=img.width/2,h=img.height/2;
-  const pdf=new jspdf.jsPDF({orientation:w>h?'landscape':'portrait',unit:'px',format:[w,h],hotfixes:['px_scaling']});
-  pdf.addImage(url,'JPEG',0,0,w,h);pdf.save(fname('pdf'));
+  const land=VIEW!=='list';
+  const url=await snap(true,null,true,node=>{
+    const top=node.getBoundingClientRect().top,b=e=>e.getBoundingClientRect();
+    const sel=land?'.hero,#kpis,#upnext,.port,.toolbar,.trow,#gcard':'.hero,#kpis,#upnext,.port,.toolbar,.lc4';
+    const breaks=[...node.querySelectorAll(sel)].filter(e=>e.offsetParent!==null).map(e=>Math.round(b(e).bottom-top+(e.classList.contains('lc4')?8:0)));
+    const th=land&&node.querySelector('#gcard .thead');const gc=land&&node.querySelector('#gcard');
+    const strong=[...node.querySelectorAll(land?'.camp,.hero,#kpis,#upnext,.port,.toolbar':'.lc4')].filter(e=>e.offsetParent!==null).map(e=>Math.round(b(e).bottom-top+(land?0:8)));
+    return{strong:[...new Set(strong)].sort((a,b)=>a-b),breaks:[...new Set(breaks)].sort((a,b)=>a-b),head:th?{y:b(th).top-top,h:b(th).height}:null,chart:gc?{y:b(gc).top-top,bottom:b(gc).bottom-top}:null,W:node.scrollWidth,H:node.scrollHeight}});
+  const info=SNAPINFO;const img=new Image();img.src=url;await img.decode();
+  const k=img.width/info.W; // pixel ratio of the snapshot
+  const pdf=new jspdf.jsPDF({orientation:land?'landscape':'portrait',unit:'pt',format:'a4'});
+  const PW=pdf.internal.pageSize.getWidth(),PH=pdf.internal.pageSize.getHeight();
+  const pageH=Math.floor(info.W*PH/PW); // page height in CSS px at full width
+  const pad=10,headH=info.head?Math.ceil(info.head.h):0;
+  let y=0,page=0;
+  while(y<info.H-4){
+    const rep=info.head&&page>0&&y>info.head.y+headH&&y<info.chart.bottom-200;
+    const avail=pageH-(rep?headH+pad:0)-(page>0?pad:0);
+    let end=Math.min(info.H,y+avail),sc=1;
+    if(end<info.H&&info.H-y<=avail*1.25){end=info.H;sc=avail/(info.H-y)} // small leftover: shrink a bit instead of an almost empty page
+    else if(end<info.H){const st=info.strong.filter(v=>v>y+avail*0.6&&v<=y+avail),cands=info.breaks.filter(v=>v>y+avail*0.45&&v<=y+avail);
+      if(st.length)end=st[st.length-1];else if(cands.length)end=cands[cands.length-1]}
+    const cv=document.createElement('canvas');cv.width=img.width;cv.height=Math.round(pageH*k);
+    const g=cv.getContext('2d');g.fillStyle='#F1F5FB';g.fillRect(0,0,cv.width,cv.height);
+    let dy=page>0?pad:0;
+    const dw=img.width*sc,dx=Math.round((img.width-dw)/2);
+    if(rep){g.drawImage(img,0,Math.round(info.head.y*k),img.width,Math.round(headH*k),dx,Math.round(dy*k),Math.round(dw),Math.round(headH*k*sc));dy+=headH*sc+pad}g.drawImage(img,0,Math.round(y*k),img.width,Math.round((end-y)*k),dx,Math.round(dy*k),Math.round(dw),Math.round((end-y)*k*sc));
+    if(page>0)pdf.addPage();
+    pdf.addImage(cv.toDataURL('image/jpeg',0.9),'JPEG',0,0,PW,PH);
+    pdf.setFontSize(8);pdf.setTextColor(100,116,139);pdf.text(`Page ${page+1}`,PW-40,PH-10);
+    y=end;page++;if(page>40)break;
+  }
+  pdf.save(fname('pdf'));
 }catch(e){alert('Export failed: '+e.message)}busy(false)}
 function imgSize(src){return new Promise(r=>{const i=new Image();i.onload=()=>r([i.naturalWidth,i.naturalHeight]);i.onerror=()=>r([4,3]);i.src=src})}
 const hx=c=>String(c||'#0B5CAD').replace('#','').toUpperCase();
