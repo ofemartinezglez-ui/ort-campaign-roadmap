@@ -647,6 +647,7 @@ body:not(.editmode) .apq{display:none}
     <div class="eb-btns">
       <button id="undoBtn" onclick="undo()" title="Undo (Ctrl+Z)">↶ Undo</button>
       <button onclick="openApprovals()" title="Date approvals">📨 Approvals<span class="badge" id="apBadge">0</span></button>
+      <button onclick="openSendTL()" title="Send dates to the team leader">📤 Send to TL</button>
       <button onclick="openSettings()" title="People & settings">👥 People</button>
       <span class="eb-sep"></span>
       <button class="pri" id="saveBtn" onclick="saveAll()">💾 Save</button>
@@ -1632,6 +1633,43 @@ function apSection(ci,ii){const o=tgt(ci,ii),c=DATA.campaigns[ci];const m=apMess
     <div class="hint2">${m.to?`Sends to <b>${esc(m.to)}</b>${p.phone?' · WhatsApp '+esc(p.phone):' · no WhatsApp number saved'}${p.email?' · '+esc(p.email):' · no email saved'}. The message already includes the production and launch dates${ii<0?' of every deliverable':''}.`:'Choose an approver (or responsible) to enable the buttons.'}</div>
   </div></div>`}
 
+/* ---- send to team leader ---- */
+function tlName(){if(DATA.tl)return DATA.tl;const n={};DATA.campaigns.forEach(c=>[c,...(c.items||[])].forEach(o=>{if(o.approver)n[o.approver]=(n[o.approver]||0)+1}));return Object.entries(n).sort((a,b)=>b[1]-a[1])[0]?.[0]||''}
+function tlGreet(){if(DATA.tlGreet)return DATA.tlGreet;const n=tlName();return /khaled hadi/i.test(n)?'Bu Hadi':(n.split(/\s+/)[0]||'')}
+function tlItems(scope){const out=[];DATA.campaigns.forEach((c,ci)=>{const rows=[];(c.items||[]).forEach((it,ii)=>{
+    const has=it.event?it.date:(it.lFrom||it.pFrom);if(!has)return;
+    if(scope==='pending'&&(it.approval==='approved'||it.launched))return;rows.push({it,ii})});
+  if(rows.length)out.push({c,ci,rows})});return out}
+function tlText(scope){
+  const g=tlGreet(),groups=tlItems(scope),link=pageLink();
+  const line=it=>it.event?`• ${it.name} – ${it.date?fd(it.date):'TBC'}`:`• ${it.name} – Launch ${it.lFrom?rng(it.lFrom,it.lTo):'TBC'}${scope==='all'&&it.pFrom?` (prod. ${rng(it.pFrom,it.pTo)})`:''}`;
+  const mark=it=>scope==='all'?(it.launched?' ✓ launched':it.approval==='approved'?' ✓ approved':''):(it.approval==='changes'?' – changes requested':'');
+  const body=groups.map(({c,rows})=>`*${c.name}*${c.status==='tbc'?' (tentative)':''}\n`+rows.map(({it})=>line(it)+mark(it)).join('\n')).join('\n\n');
+  return `Dear ${g||'Sir'},\n\n${scope==='pending'?'Dates pending your approval':'Awareness campaigns – production & launch dates'} (as of ${fd(TODAY)}):\n\n${body||'(nothing pending)'}\n\n${scope==='pending'?'Kindly reply "Approved" or let us know any changes.\n':''}${link?`Full roadmap: ${link}\n`:''}\n${DATA.sender||'ORT Team'}`;
+}
+function openSendTL(){
+  const M=document.getElementById('mdl'),F=M.querySelector('form');let scope='pending';
+  const to=tlName(),p=person(to);
+  const draw=()=>{const n=tlItems(scope).reduce((a,g)=>a+g.rows.length,0);
+    F.innerHTML=`<div class="mic">📤</div><h3>Send to team leader</h3><p>${to?`To <b>${esc(to)}</b>${p.phone?' · WhatsApp '+esc(p.phone):' · no WhatsApp saved'}${p.email?' · '+esc(p.email):''}`:'Choose the team leader in 👥 People &amp; settings first.'}</p>
+    <div class="seg" style="align-self:flex-start"><button type="button" class="${scope==='pending'?'on':''}" data-s="pending">⏳ Pending only</button><button type="button" class="${scope==='all'?'on':''}" data-s="all">📅 All dates</button></div>
+    <label>Message (${n} item${n===1?'':'s'}) – you can edit it<textarea rows="12" style="font-family:inherit;font-size:12.5px;border:1.5px solid #D5DCE6;border-radius:12px;padding:10px;resize:vertical;text-transform:none;letter-spacing:0;font-weight:500;color:#0F172A">${esc(tlText(scope))}</textarea></label>
+    <label class="chk" style="text-transform:none;letter-spacing:0;font-size:12.5px;color:#334155;flex-direction:row;align-items:center;gap:8px"><input type="checkbox" checked style="width:auto"> Mark these items as “Dates awaiting approval”</label>
+    <div class="mbtn"><button type="button" class="mc">Cancel</button><button type="button" class="mo em" style="background:#0A2A5E" ${to?'':'disabled'}>✉ Email</button><button type="button" class="mo wa" style="background:#1F8F5A;border-color:#1F8F5A" ${to?'':'disabled'}>WhatsApp</button></div>`;
+    F.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{scope=b.dataset.s;draw()});
+    F.querySelector('.mc').onclick=()=>M.classList.remove('on');
+    const send=kind=>{const txt=F.querySelector('textarea').value,mark=F.querySelector('input[type=checkbox]').checked;
+      if(kind==='wa')window.open(`https://wa.me/${waNum(p.phone)}?text=${encodeURIComponent(txt)}`,'_blank');
+      else{const a=document.createElement('a');a.href=`mailto:${encodeURIComponent(p.email||'')}?subject=${encodeURIComponent(scope==='pending'?'Awareness campaigns – dates pending your approval':'Awareness campaigns – production & launch dates')}&body=${encodeURIComponent(txt.replace(/\*/g,''))}`;a.click()}
+      if(mark){pushUndo();let k=0;tlItems(scope).forEach(({c,rows})=>rows.forEach(({it})=>{if(it.approval!=='approved'&&!it.launched){it.approval='pending';it.requestedOn=TODAY;if(!it.approver)it.approver=to;k++}}));changed();
+        toast(`${kind==='wa'?'WhatsApp':'Email'} opened for ${to} – ${k} item(s) marked “Dates awaiting approval”`,null,null,6000)}
+      M.classList.remove('on')};
+    F.querySelector('.wa').onclick=()=>send('wa');F.querySelector('.em').onclick=()=>send('em');
+  };
+  draw();M.classList.add('on');F.onsubmit=e=>e.preventDefault();
+  M.onmousedown=e=>{if(e.target===M)M.classList.remove('on')};
+}
+
 /* ---- item panel ---- */
 function openItem(ci,ii,focusAp){
   const c=DATA.campaigns[ci],it=c.items[ii];if(!it)return;
@@ -1720,6 +1758,7 @@ function openSettings(){
       ${P.map((p,i)=>`<div class="person"><input data-p="${i}" data-pk="name" value="${esc(p.name)}"><input data-p="${i}" data-pk="phone" value="${esc(p.phone||'')}" placeholder="965…"><input data-p="${i}" data-pk="email" value="${esc(p.email||'')}" placeholder="name@kockw.com"><button class="del" onclick="delPerson(${i})">🗑</button></div>`).join('')}
       <div class="evadd"><button onclick="addPerson()">＋ Add person</button></div>
       <div class="hint2" style="margin-top:8px">Saved once, then chosen from a list everywhere. Kuwait numbers can be typed with 8 digits – 965 is added automatically.</div></div>
+    <div class="sec"><h4>📤 TEAM LEADER (Send to TL)</h4><div class="f2"><label>Team leader<select data-g="tl">${peopleOpts(tlName())}</select></label><label>Greeting<input data-g="tlGreet" value="${esc(DATA.tlGreet||'')}" placeholder="${esc(tlGreet())}"></label></div></div>
     <div class="sec"><h4>✉ APPROVAL MESSAGES</h4><div class="f2">
       <label class="full">Signature<input data-g="sender" value="${esc(DATA.sender||'')}" placeholder="Your name – ORT"></label>
       <label class="full">Roadmap link included in messages<input data-g="pageLink" value="${esc(DATA.pageLink||'')}" placeholder="${esc(pageLink()||'https://ortcampaignsplan.netlify.app')}"></label></div></div>
@@ -1733,7 +1772,7 @@ function openSettings(){
   PANEL.querySelectorAll('[data-p]').forEach(el=>el.addEventListener('input',()=>{const p=DATA.people[+el.dataset.p],old=p.name;p[el.dataset.pk]=el.value;
     if(el.dataset.pk==='name'){DATA.campaigns.forEach(c=>[c,...(c.items||[])].forEach(o=>{if(o.owner===old)o.owner=el.value;if(o.approver===old)o.approver=el.value}))}
     saveDraft();render()}));
-  PANEL.querySelectorAll('[data-g]').forEach(el=>el.addEventListener(el.type==='date'?'change':'input',()=>{if(el.value)DATA[el.dataset.g]=el.value;else delete DATA[el.dataset.g];saveDraft();render()}));
+  PANEL.querySelectorAll('[data-g]').forEach(el=>el.addEventListener((el.type==='date'||el.tagName==='SELECT')?'change':'input',async()=>{let v=el.value;if(v==='__new'){v=await newPerson();if(!v){el.value=DATA[el.dataset.g]||'';return}}if(v)DATA[el.dataset.g]=v;else delete DATA[el.dataset.g];saveDraft();render();if(el.tagName==='SELECT')refreshPanel()}));
 }
 async function addPerson(){const n=await newPerson();if(n){changed({panel:1})}}
 function delPerson(i){if(!confirm('Remove this person from the list? (Existing assignments keep the name.)'))return;pushUndo();DATA.people.splice(i,1);changed({panel:1})}
