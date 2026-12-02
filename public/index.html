@@ -3648,10 +3648,16 @@ function render(){
   document.getElementById('lead').textContent=`${MSL[sd.getMonth()]} ${sd.getFullYear()} – ${MSL[ed.getMonth()]} ${ed.getFullYear()} · production & launch plan · click a campaign to expand · ⓘ for details`;
   /* countdown */
   const t1=document.querySelector('.tile.t1');
-  if(DATA.launchDate){t1.style.display='';document.getElementById('cdt').textContent=DATA.launchName||'Next launch';
-    const d=Math.ceil((DT(DATA.launchDate)-DT(TODAY))/864e5);
-    document.getElementById('cdn').innerHTML=(d>0?d:"LIVE")+`<span>${d>0?(d===1?'day to go':'days to go'):''}</span>`;
-    document.getElementById('cdd').textContent="Go-live "+fdy(DATA.launchDate);}
+  let cd=null;
+  if(DATA.cdMode==='fixed'&&DATA.launchDate)cd={t:DATA.launchName||'Next launch',d:DATA.launchDate,sub:'Go-live '+fdy(DATA.launchDate)};
+  else{const up=[];DATA.campaigns.forEach(c=>(c.items||[]).forEach(i=>{const d=i.event?i.date:i.lFrom;if(d&&d>=TODAY&&!i.launched&&!i.event)up.push({c,i,d})}));
+    up.sort((a,b)=>a.d<b.d?-1:1);const n=up[0];
+    if(n){const same=up.filter(x=>x.d===n.d),cs=[...new Set(same.map(x=>x.c.name))];
+      cd={t:'Next launch · '+cs.join(' & '),d:n.d,sub:(same.length>1?`${same.length} deliverables`:n.i.name)+` · ${fdy(n.d)}`}}}
+  if(cd){t1.style.display='';document.getElementById('cdt').textContent=cd.t;
+    const d=Math.round((DT(cd.d)-DT(TODAY))/864e5);
+    document.getElementById('cdn').innerHTML=(d>0?d:'TODAY')+`<span>${d>0?(d===1?'day to go':'days to go'):''}</span>`;
+    document.getElementById('cdd').textContent=cd.sub;}
   else t1.style.display='none';
 
   /* KPIs */
@@ -4323,14 +4329,16 @@ function openSettings(){
     <div class="sec"><h4>✉ APPROVAL MESSAGES</h4><div class="f2">
       <label class="full">Signature<input data-g="sender" value="${esc(DATA.sender||'')}" placeholder="Your name – ORT"></label>
       <label class="full">Roadmap link included in messages<input data-g="pageLink" value="${esc(DATA.pageLink||'')}" placeholder="${esc(pageLink()||'https://ortcampaignsplan.netlify.app')}"></label></div></div>
-    <div class="sec"><h4>⏱ COUNTDOWN IN HEADER</h4><div class="f2">
-      <label>Title<input data-g="launchName" value="${esc(DATA.launchName||'')}"></label><label>Date<input type="date" data-g="launchDate" value="${DATA.launchDate||''}"></label></div></div>
+    <div class="sec"><h4>⏱ COUNTDOWN IN HEADER</h4>
+      <label class="chk" style="display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-size:12.5px;color:#334155;margin-bottom:8px"><input type="checkbox" id="cdAuto" style="width:auto" ${DATA.cdMode==='fixed'?'':'checked'}> Automatic – always show the next campaign to launch</label>
+      <div class="f2" id="cdFixed" style="${DATA.cdMode==='fixed'?'':'display:none'}"><label>Title<input data-g="launchName" value="${esc(DATA.launchName||'')}"></label><label>Date<input type="date" data-g="launchDate" value="${DATA.launchDate||''}"></label></div></div>
     <div class="sec"><h4>⇪ IMPORT</h4><div class="hint2" style="margin-bottom:8px">Bring in the data from a previous roadmap file (older versions are converted automatically).</div>
       <div class="evadd"><button onclick="importFile()">Import from a roadmap file…</button></div></div>
     <div class="sec"><h4>🕘 VERSION HISTORY</h4><div class="hint2" style="margin-bottom:8px">Something disappeared? Bring back production dates or a whole earlier version.</div><div class="evadd"><button onclick="openHistory()">Open version history…</button></div></div>
     <div class="sec"><h4>↺ DISCARD</h4><div class="evadd"><button onclick="discardAll()">Discard all unsaved changes</button></div></div>
   </div><div class="pf"><button onclick="undo()" title="Undo last change">↶ Undo</button><span style="flex:1"></span><button onclick="closePanel()">Close</button><button class="pri" onclick="saveAll()">💾 Save</button></div>`;
   openPanel(html,'',{t:'set'});
+  {const cb=PANEL.querySelector('#cdAuto');if(cb)cb.onchange=()=>{pushUndo();if(cb.checked)delete DATA.cdMode;else DATA.cdMode='fixed';PANEL.querySelector('#cdFixed').style.display=cb.checked?'none':'';saveDraft();render()}}
   PANEL.querySelectorAll('[data-p]').forEach(el=>el.addEventListener('input',()=>{const p=DATA.people[+el.dataset.p],old=p.name;p[el.dataset.pk]=el.value;
     if(el.dataset.pk==='name'){DATA.campaigns.forEach(c=>[c,...(c.items||[])].forEach(o=>{if(o.owner===old)o.owner=el.value;if(o.approver===old)o.approver=el.value}))}
     saveDraft();render()}));
