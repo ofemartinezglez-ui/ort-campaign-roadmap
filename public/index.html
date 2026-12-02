@@ -1402,7 +1402,7 @@ let DRG=null;
 const gtip=document.getElementById('gtip');
 function dayAt(track,clientX){const r=track.getBoundingClientRect();const i=Math.max(0,Math.min(T.n-1,Math.floor((clientX-r.left)/r.width*T.n)));return addD(T.s,i)}
 chart.addEventListener('pointerdown',e=>{
-  if(!EDIT||e.button>0)return;
+  if(!EDIT||e.button>0)return;tip.classList.remove('on');
   const sb=e.target.closest('[data-sum]');
   if(sb){const ci=+sb.dataset.ci,k=sb.dataset.sum,c=DATA.campaigns[ci];e.preventDefault();
     const orig=(c.items||[]).map(i=>({f:i[k+'From'],t:i[k+'To'],d:i.date}));
