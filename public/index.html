@@ -3757,7 +3757,7 @@ function barHTML(c,a,b,k,o={}){
 /* ---------- list view ---------- */
 let LISTALL=new Set();
 const apCls=i=>i.launched||i.approval==='approved'?'ok':i.approval==='pending'?'pend':i.approval==='tosend'?'tosend':i.approval==='changes'?'chg':'none';
-const apShort=i=>i.launched?'launched':i.approval==='approved'?'dates approved':i.approval==='pending'?'awaiting approval':i.approval==='tosend'?'needs approval':i.approval==='changes'?'changes requested':'not approved yet';
+const apShort=i=>i.launched?'launched':i.approval==='approved'?'dates approved':i.approval==='pending'?'dates awaiting approval':i.approval==='tosend'?'dates need approval':i.approval==='changes'?'date changes requested':'dates not approved yet';
 function miniRing(p,size=46){const R=size/2-5,C=2*Math.PI*R,v=p==null?0:p;
   return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle cx="${size/2}" cy="${size/2}" r="${R}" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="5"/><circle cx="${size/2}" cy="${size/2}" r="${R}" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-v/100)}" transform="rotate(-90 ${size/2} ${size/2})"/><text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-size="11.5" font-weight="800" fill="#fff">${p==null?'—':p+'%'}</text></svg>`}
 function renderList(){
@@ -4008,10 +4008,10 @@ function pageLink(){return DATA.pageLink||(/^https?:/.test(location.protocol)?lo
 function apMessage(ci,ii){
   const c=DATA.campaigns[ci],list=ii<0?(c.items||[]):[c.items[ii]],o=tgt(ci,ii);
   const to=o.approver||o.owner||(ii>=0?(c.approver||c.owner):'')||'';
-  const ok=it=>ii<0&&it.approval==='approved'?' ✓ (already approved)':'';
+  const ok=it=>ii<0&&it.approval==='approved'?' ✓ (dates already approved)':'';
   const lines=list.map(it=>it.event?`• ${it.name}: ${it.date?fdy(it.date):'TBC'}${ok(it)}`:`• ${it.name}${ok(it)}\n   – Production: ${rngY(it.pFrom,it.pTo)}${it.prod!=null?` (${it.prod}% done)`:''}\n   – Launch: ${rngY(it.lFrom,it.lTo)}`).join('\n');
   const link=pageLink();const resp=o.owner||c.owner;
-  const body=`Dear ${to?to.split(/\s+/)[0]:'colleague'},\n\nKindly review and approve the proposed dates for the ${c.name} awareness campaign${ii>=0?` – ${c.items[ii].name}`:''}:\n\n${lines}\n${resp?`\nResponsible: ${resp}\n`:''}\nPlease reply "Approved" or let us know any changes.${link?`\n\nRoadmap: ${link}`:''}\n\nThank you,\n${DATA.sender||'ORT Team'}`;
+  const body=`Dear ${to?to.split(/\s+/)[0]:'colleague'},\n\nKindly review and approve the proposed dates for the ${c.name} awareness campaign${ii>=0?` – ${c.items[ii].name}`:''}:\n\n${lines}\n${resp?`\nResponsible: ${resp}\n`:''}\nPlease reply "Approved" or let us know any date changes.${link?`\n\nRoadmap: ${link}`:''}\n\nThank you,\n${DATA.sender||'ORT Team'}`;
   const subject=`Approval request – ${c.name}${ii>=0?': '+c.items[ii].name:''} (production & launch dates)`;
   return {to,body,subject};
 }
@@ -4069,7 +4069,7 @@ async function waSend(phone,text,who){
 }
 
 /* ---- notify the team after saving ---- */
-const AP_TXT=it=>it.launched?'✅ launched':it.approval==='approved'?'✅ approved':it.approval==='changes'?'✏️ changes requested':it.approval==='pending'?'⏳ awaiting approval':'not approved yet';
+const AP_TXT=it=>it.launched?'✅ launched':it.approval==='approved'?'✅ dates approved':it.approval==='changes'?'✏️ date changes requested':it.approval==='pending'?'⏳ dates awaiting approval':'dates not approved yet';
 function changeGroups(beforeJSON){
   let B;try{B=JSON.parse(beforeJSON)}catch(e){return []}
   const out=[],bc={};(B.campaigns||[]).forEach(c=>bc[c.id]=c);
@@ -4138,7 +4138,7 @@ function tlItems(scope){const out=[];DATA.campaigns.forEach((c,ci)=>{const rows=
     const has=it.event?it.date:(it.lFrom||it.pFrom);if(!has)return;
     if(scope==='pending'&&(it.approval==='approved'||it.launched))return;rows.push({it,ii})});
   if(rows.length)out.push({c,ci,rows})});return out}
-const ST_TXT=it=>it.launched?'✅ launched':it.approval==='approved'?'✅ approved':it.approval==='changes'?'✏️ changes requested':it.approval==='pending'?'⏳ awaiting approval':'⚠️ not approved yet';
+const ST_TXT=it=>it.launched?'✅ launched':it.approval==='approved'?'✅ dates approved':it.approval==='changes'?'✏️ date changes requested':it.approval==='pending'?'⏳ dates awaiting approval':'⚠️ dates not approved yet';
 function tlText(scope){
   const g=tlGreet(),groups=tlItems(scope),link=pageLink();
   const all=groups.flatMap(x=>x.rows.map(r=>r.it));
@@ -4148,8 +4148,8 @@ function tlText(scope){
     const prod=!it.event&&it.prod!=null&&it.prod<100&&!it.launched?` · ${it.prod}% produced`:'';
     return `• ${it.name} – ${when}${prod} · ${ST_TXT(it)}`};
   const body=groups.map(({c,rows})=>`*${c.name}*${c.status==='tbc'?' (tentative)':''}\n`+rows.map(({it})=>line(it)).join('\n')).join('\n\n');
-  const head=scope==='all'?`Summary of the awareness campaigns (as of ${fd(TODAY)}):\n✅ ${okN} approved/launched · ⏳ ${pendN} pending your approval`:`Dates pending your approval (as of ${fd(TODAY)}): ${pendN} item(s)`;
-  return `Dear ${g||'Sir'},\n\n${head}\n\n${body||'(nothing pending)'}\n\n${pendN?'Kindly reply "Approved" for the pending dates or let us know any changes.\n':''}${link?`Full roadmap: ${link}\n`:''}\n${DATA.sender||'ORT Team'}`;
+  const head=scope==='all'?`Summary of the awareness campaigns (as of ${fd(TODAY)}):\n✅ ${okN} with dates approved/launched · ⏳ ${pendN} with dates pending your approval`:`Dates pending your approval (as of ${fd(TODAY)}): ${pendN} deliverable(s)`;
+  return `Dear ${g||'Sir'},\n\n${head}\n\n${body||'(nothing pending)'}\n\n${pendN?'Kindly reply "Approved" for the pending dates or let us know any date changes.\n':''}${link?`Full roadmap: ${link}\n`:''}\n${DATA.sender||'ORT Team'}`;
 }
 function openSendTL(){
   const M=document.getElementById('mdl'),F=M.querySelector('form');let scope='all';
