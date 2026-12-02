@@ -625,7 +625,7 @@ body.booting #page{visibility:hidden}
     <div class="eb-t"><b>Edit mode</b> · drag a bar to move it, drag its ends to change dates, drag on an empty row to draw one · click any name to edit it</div>
     <span class="dirty" id="dirty"></span>
     <button id="undoBtn" onclick="undo()" title="Undo (Ctrl+Z)">↶ Undo</button>
-    <button onclick="openApprovals()">📨 Approvals<span class="badge" id="apBadge">0</span></button>
+    <button onclick="openApprovals()">📨 Date approvals<span class="badge" id="apBadge">0</span></button>
     <button onclick="openSettings()">👥 People &amp; settings</button>
     <button class="pri" id="saveBtn" onclick="saveAll()">💾 Save</button>
     <button onclick="toggleEdit()">Done</button>
@@ -1154,7 +1154,7 @@ function ask({icon='🔐',title,text='',fields=[],ok='OK',validate}){
 function busy(b){document.getElementById('busy').classList.toggle('on',b)}
 
 /* ---------- approvals ---------- */
-const APV={approved:["ok","✓ Approved"],pending:["pend","⏳ Awaiting approval"],tosend:["tosend","⚠ Needs approval"],changes:["chg","✎ Changes requested"],"":["","◇ Approver"]};
+const APV={approved:["ok","✓ Dates approved"],pending:["pend","⏳ Dates awaiting approval"],tosend:["tosend","⚠ Dates need approval"],changes:["chg","✎ Date changes requested"],"":["","◇ Approver"]};
 function apvHTML(o){const k=o.approval||"";if(!o.approver&&!k)return "";const [cl,t]=APV[k]||APV[""];
   return `<div class="apv ${cl}" title="${esc(t+(o.approver?' · '+o.approver:'')+(o.approvedOn?' · '+fdy(o.approvedOn):'')+(o.requestedOn&&k==='pending'?' · requested '+fdy(o.requestedOn):''))}">${t}${o.approver?` · ${esc(o.approver)}`:''}</div>`}
 function ownHTML(o){
@@ -1243,7 +1243,7 @@ function render(){
   document.getElementById('skeys').innerHTML=PCAT.filter(([k])=>pc[k]).map(([k,t,c])=>`<span><i style="background:${c}"></i>${t} <b>${pc[k]}</b></span>`).join('');
   setTimeout(()=>document.querySelectorAll('#stack div').forEach(d=>d.style.flexGrow=d.dataset.g),60);
   const all=[...C,...C.flatMap(c=>c.items||[])];const cnt=s=>all.filter(x=>x.approval===s).length;
-  document.getElementById('apsum').innerHTML=`<span>Approvals</span><span class="apv ok">✓ ${cnt('approved')} approved</span><span class="apv pend">⏳ ${cnt('pending')} awaiting</span>${cnt('tosend')+cnt('changes')?`<span class="apv tosend">⚠ ${cnt('tosend')+cnt('changes')} to follow up</span>`:''}`;
+  document.getElementById('apsum').innerHTML=`<span>Date approvals</span><span class="apv ok">✓ ${cnt('approved')} approved</span><span class="apv pend">⏳ ${cnt('pending')} awaiting</span>${cnt('tosend')+cnt('changes')?`<span class="apv tosend">⚠ ${cnt('tosend')+cnt('changes')} to follow up</span>`:''}`;
   document.getElementById('apBadge').textContent=apQueue().length;
 
   renderChart();
@@ -1440,7 +1440,7 @@ function endDrag(){
   if(JSON.stringify(DATA)===d.pre)return;
   UNDO.push(d.pre);if(UNDO.length>60)UNDO.shift();
   if((d.k==='l'||d.k==='e')&&['approved','pending'].includes(it.approval)){it.approval='tosend';
-    toast(`Launch dates changed – “${it.name}” needs approval again`,'Request now',()=>openItem(d.ci,d.ii,true),6000);}
+    toast(`Launch dates changed – “${it.name}” dates need approval again`,'Request now',()=>openItem(d.ci,d.ii,true),6000);}
   changed();
 }
 chart.addEventListener('pointerup',endDrag);chart.addEventListener('pointercancel',endDrag);
@@ -1562,12 +1562,12 @@ function sendAp(kind,ci,ii){
   const c=DATA.campaigns[ci],list=ii<0?[c,...(c.items||[])]:[c.items[ii]];
   list.forEach(o=>{if(o.approval!=='approved'||ii>=0){o.approval='pending';o.requestedOn=TODAY;if(!o.approver&&m.to)o.approver=m.to}});
   changed({panel:1});
-  toast(`${kind==='wa'?'WhatsApp':'Email'} opened for ${m.to||'the approver'} – marked “Awaiting approval”. When they reply, click ✓ Approved.`,null,null,7000);
+  toast(`${kind==='wa'?'WhatsApp':'Email'} opened for ${m.to||'the approver'} – marked “Dates awaiting approval”. When they reply, click ✓ Approved.`,null,null,7000);
 }
 function setAp(ci,ii,s){pushUndo();const c=DATA.campaigns[ci],list=ii<0?[c,...(c.items||[])]:[c.items[ii]];
   list.forEach(o=>{o.approval=s;if(s==='approved')o.approvedOn=TODAY;else delete o.approvedOn});changed({panel:1})}
 function apSection(ci,ii){const o=tgt(ci,ii),c=DATA.campaigns[ci];const m=apMessage(ci,ii),p=person(m.to);
-  return `<div class="sec"><h4>📨 APPROVAL</h4><div class="apbox">
+  return `<div class="sec"><h4>📨 DATE APPROVAL</h4><div class="apbox">
     <div class="apnow">${apvHTML(o)||'<span class="hint2">No approver yet – choose one above.</span>'}${o.requestedOn&&o.approval==='pending'?`<span class="hint2">requested ${fdy(o.requestedOn)}</span>`:''}</div>
     <div class="apbtns"><button class="wa" onclick="sendAp('wa',${ci},${ii})" ${m.to?'':'disabled'}>WhatsApp</button><button class="em" onclick="sendAp('em',${ci},${ii})" ${m.to?'':'disabled'}>Email</button>
       <button onclick="setAp(${ci},${ii},'approved')">✓ Approved</button><button onclick="setAp(${ci},${ii},'changes')">✎ Changes</button></div>
@@ -1605,7 +1605,7 @@ function openItem(ci,ii,focusAp){
       if(it[k+'From']&&it[k+'To']<it[k+'From']){it[k+'To']=it[k+'From']}
       PANEL.querySelector(`[data-f="${k}From"]`).value=it[k+'From']||'';PANEL.querySelector(`[data-f="${k}To"]`).value=it[k+'To']||'';
       const du=PANEL.querySelector('#'+k+'dur');if(du)du.innerHTML=it[k+'From']?nDays(it[k+'From'],it[k+'To'])+' days':'';
-      if(k==='l'&&['approved','pending'].includes(it.approval)){it.approval='tosend';toast('Launch dates changed – approval needed again')}
+      if(k==='l'&&['approved','pending'].includes(it.approval)){it.approval='tosend';toast('Launch dates changed – dates need approval again')}
     }
     if(f==='date'&&['approved','pending'].includes(it.approval))it.approval='tosend';
     if(['owner','approver','approval','pFrom','pTo','lFrom','lTo','date','prod'].includes(f))setTimeout(()=>{const a=PANEL.querySelector('#apsec');if(a)a.innerHTML=apSection(ci,ii)},0);
@@ -1690,7 +1690,7 @@ function apQueue(){const q=[];DATA.campaigns.forEach((c,ci)=>(c.items||[]).forEa
   if(['tosend','pending','changes'].includes(it.approval)||(it.approver&&!it.approval))q.push({ci,ii,c,it})}));return q}
 function openApprovals(){
   const q=apQueue(),order={tosend:0,changes:1,'':2,pending:3};q.sort((a,b)=>(order[a.it.approval||'']??9)-(order[b.it.approval||'']??9));
-  const html=`<div class="ph2" style="--c:#0B5CAD;--cd:#061B3F"><button class="x" onclick="closePanel()">×</button><small>APPROVALS</small><div style="font-size:20px;font-weight:800;margin-top:4px">${q.length} item(s) to follow up</div></div>
+  const html=`<div class="ph2" style="--c:#0B5CAD;--cd:#061B3F"><button class="x" onclick="closePanel()">×</button><small>DATE APPROVALS</small><div style="font-size:20px;font-weight:800;margin-top:4px">${q.length} item(s) to follow up</div></div>
   <div class="pb2"><div class="sec">${q.map(({ci,ii,c,it})=>`<div class="aprow"><span class="sw" style="background:${c.color}"></span><div class="t" style="cursor:pointer" onclick="openItem(${ci},${ii})"><b>${esc(it.name)}</b><small>${esc(c.name)} · Launch ${it.lFrom?rng(it.lFrom,it.lTo):it.date?fd(it.date):'TBC'}</small>${apvHTML(it)}</div>
     <button class="wa" onclick="sendAp('wa',${ci},${ii})">WA</button><button class="em" onclick="sendAp('em',${ci},${ii})">✉</button><button class="ok" onclick="setAp(${ci},${ii},'approved')">✓</button></div>`).join('')||'<div class="hint2">Nothing pending. Set an approver on a deliverable to request approval.</div>'}</div>
   <div class="hint2">WA = WhatsApp message with the dates already written · ✉ = email · ✓ = mark approved when they reply.</div></div>
@@ -1876,20 +1876,20 @@ async function exportPPT(){
     {const sl=pres.addSlide();header(sl,'OVERVIEW','Campaign Timeline – Production & Launch');
       const [w,h]=await imgSize(snapG);const k=Math.min(12.33/(w/96),5.7/(h/96));const W_=w/96*k,H_=h/96*k;
       sl.addImage({data:b64(snapG),x:(13.333-W_)/2,y:1.3,w:W_,h:H_});}
-    const APT={approved:'Approved',pending:'Awaiting approval',tosend:'Needs approval',changes:'Changes requested','':'—'};
+    const APT={approved:'Dates approved',pending:'Dates awaiting approval',tosend:'Dates need approval',changes:'Date changes requested','':'—'};
     for(const [ci,c] of C.entries()){
       const col=hx(c.color),items=c.items||[],cp=campProd(c),ps=span(c,'p'),ls=span(c,'l');
       const sl=pres.addSlide();header(sl,`CAMPAIGN ${ci+1} OF ${C.length}`,c.name,col);
       sl.addShape(pres.shapes.ROUNDED_RECTANGLE,{x:0.5,y:1.35,w:2.6,h:0.36,rectRadius:0.18,fill:{color:col,transparency:85},line:{type:'none'}});
       sl.addText(stOf(c).toUpperCase(),{x:0.5,y:1.35,w:2.6,h:0.36,align:'center',valign:'middle',fontFace:F,fontSize:10,bold:true,color:col,margin:0});
-      const cards=[['PRODUCTION',ps?rngY(ps[0],ps[1]):'—',cp],['LAUNCH',ls?rngY(ls[0],ls[1]):'Dates to be confirmed'],['RESPONSIBLE',c.owner||'—'],['APPROVAL',(APT[c.approval||'']||'—')+(c.approver?' · '+c.approver:'')]];
+      const cards=[['PRODUCTION',ps?rngY(ps[0],ps[1]):'—',cp],['LAUNCH',ls?rngY(ls[0],ls[1]):'Dates to be confirmed'],['RESPONSIBLE',c.owner||'—'],['DATE APPROVAL',(APT[c.approval||'']||'—')+(c.approver?' · '+c.approver:'')]];
       cards.forEach(([t,v,p],i)=>{const x=0.5+i*3.13;
         sl.addShape(pres.shapes.ROUNDED_RECTANGLE,{x,y:1.95,w:2.93,h:1.05,rectRadius:0.1,fill:{color:ICE},line:{color:'DBE9F8',width:0.75}});
         sl.addText(t+(t==='PRODUCTION'&&p!=null?`  ·  ${p}% DONE`:''),{x:x+0.2,y:2.05,w:2.6,h:0.26,fontFace:F,fontSize:9,bold:true,color:t==='PRODUCTION'?'8A6A1C':GREY,charSpacing:1.5,margin:0});
         sl.addText(v,{x:x+0.2,y:2.33,w:2.6,h:0.42,fontFace:F,fontSize:13,bold:true,color:INK,valign:'top',margin:0,fit:'shrink'});
         if(t==='PRODUCTION'&&p!=null){sl.addShape(pres.shapes.ROUNDED_RECTANGLE,{x:x+0.2,y:2.78,w:2.5,h:0.1,rectRadius:0.05,fill:{color:'EADFC2'},line:{type:'none'}});
           if(p>0)sl.addShape(pres.shapes.ROUNDED_RECTANGLE,{x:x+0.2,y:2.78,w:Math.max(0.1,2.5*p/100),h:0.1,rectRadius:0.05,fill:{color:GOLD},line:{type:'none'}});}});
-      const rows=[['Deliverable','Production','Launch','Responsible','Approval'].map(t=>({text:t,options:{bold:true,color:'FFFFFF',fill:{color:NAVY}}}))];
+      const rows=[['Deliverable','Production','Launch','Responsible','Date approval'].map(t=>({text:t,options:{bold:true,color:'FFFFFF',fill:{color:NAVY}}}))];
       items.forEach(i=>rows.push([{text:[{text:i.name,options:{bold:true,breakLine:!!i.note}}].concat(i.note?[{text:i.note,options:{fontSize:9,color:GREY}}]:[])},
         i.event?'—':`${i.pFrom?rng(i.pFrom,i.pTo):'—'}${i.prod!=null?` · ${i.prod}%`:''}`,
         i.event?'Event · '+(i.date?fdy(i.date):'TBC'):(i.launched?'Launched · ':'')+(i.lFrom?rngY(i.lFrom,i.lTo):'TBC'),
