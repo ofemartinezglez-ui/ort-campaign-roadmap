@@ -525,6 +525,63 @@ body.editmode .trow:hover .name .title,body.editmode .trow:hover .ilabel{text-de
   .editbar{position:sticky;top:0}
 }
 
+
+/* ===== start screen (access password) ===== */
+body.booting #page{visibility:hidden}
+.lock{position:fixed;inset:0;z-index:100;display:none;background:#061B3F;color:#fff;overflow:auto}
+.lock.on{display:grid;grid-template-columns:1.25fr 1fr}
+.lk-brand{position:relative;overflow:hidden;padding:56px 60px;display:flex;flex-direction:column;justify-content:center;
+  background:radial-gradient(circle at 85% 15%,rgba(61,143,224,.45),transparent 45%),radial-gradient(circle at 10% 100%,rgba(196,154,44,.22),transparent 40%),linear-gradient(130deg,#061B3F,#0A2A5E 55%,#0B5CAD)}
+.lk-brand .rg1,.lk-brand .rg2{position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.10);animation:spin 40s linear infinite}
+.lk-brand .rg1{width:640px;height:640px;right:-220px;top:-260px;border-style:dashed}
+.lk-brand .rg2{width:360px;height:360px;right:120px;top:-180px;animation-duration:60s;animation-direction:reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.lk-k{font-size:12px;letter-spacing:4px;font-weight:800;color:#9FD3FF;position:relative}
+.lk-brand h1{font-size:54px;line-height:1.02;letter-spacing:-1.5px;margin:14px 0 14px;position:relative}
+.lk-brand h1 em{font-style:normal;color:#8CC4FF}
+.lk-brand p{font-size:16px;opacity:.85;max-width:460px;position:relative}
+.lk-gantt{margin-top:42px;position:relative;max-width:520px;display:flex;flex-direction:column;gap:12px}
+.lk-row{display:grid;grid-template-columns:90px 1fr;align-items:center;gap:12px;font-size:11px;font-weight:700;letter-spacing:1px;color:#A9C4E6}
+.lk-track{position:relative;height:22px}
+.lk-track i{position:absolute;border-radius:12px;animation:grow2 1.6s cubic-bezier(.2,.8,.2,1) both}
+.lk-track i.p{top:0;height:7px;background:linear-gradient(90deg,#B8901F,#E3C877)}
+.lk-track i.l{top:10px;height:12px;background:linear-gradient(90deg,#3D8FE0,#8CC4FF)}
+@keyframes grow2{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.lk-side{background:#F1F5FB;display:flex;align-items:center;justify-content:center;padding:40px 28px}
+.lk-card{background:#fff;color:var(--ink);border-radius:26px;padding:36px 34px 30px;width:100%;max-width:400px;box-shadow:0 30px 70px rgba(6,27,63,.18);display:flex;flex-direction:column;gap:14px}
+.lk-ic{width:56px;height:56px;border-radius:18px;background:linear-gradient(135deg,#0A2A5E,#0B5CAD);display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 12px 24px -10px #0B5CAD}
+.lk-card h2{font-size:26px;color:#0A2A5E;letter-spacing:-.5px}
+.lk-card .sub2{font-size:13.5px;color:#64748B;margin-top:-6px}
+.pw{position:relative}
+.pw input{width:100%;font-family:inherit;font-size:16px;border:1.5px solid #D5DCE6;border-radius:14px;padding:14px 46px 14px 16px;background:#F8FAFC;color:var(--ink)}
+.pw input:focus{outline:none;border-color:#0B5CAD;background:#fff;box-shadow:0 0 0 4px rgba(11,92,173,.14)}
+.pw button{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:none;background:none;font-size:17px;cursor:pointer;opacity:.6;padding:6px}
+.lk-card .rem{font-size:13px;color:#475569;display:flex;gap:9px;align-items:center;font-weight:600}
+.lk-card .go{border:none;background:linear-gradient(120deg,#0A2A5E,#0B5CAD);color:#fff;font-weight:800;font-size:15px;padding:15px;border-radius:14px;font-family:inherit;cursor:pointer;box-shadow:0 14px 26px -14px #0B5CAD;transition:transform .15s}
+.lk-card .go:hover{transform:translateY(-1px)}
+.lk-card .lmsg{font-size:13px;font-weight:700;color:#8A5A00;min-height:18px}
+.lk-card .foot{font-size:11px;color:#94A3B8;text-align:center;margin-top:4px}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@media (max-width:860px){.lock.on{grid-template-columns:1fr;grid-template-rows:auto 1fr}.lk-brand{padding:34px 24px 30px}.lk-brand h1{font-size:34px}.lk-gantt{display:none}.lk-side{padding:24px 16px 40px;align-items:flex-start}.lk-card{margin-top:-40px;position:relative}}
+
+/* ===== in-page dialog (PIN, new person) ===== */
+.mdl{position:fixed;inset:0;z-index:110;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(6,27,63,.5);backdrop-filter:blur(4px)}
+.mdl.on{display:flex}
+.mcard{background:#fff;border-radius:24px;width:100%;max-width:400px;padding:28px 26px 22px;box-shadow:0 30px 70px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:12px;animation:pop2 .25s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop2{from{transform:translateY(14px) scale(.97);opacity:0}}
+.mcard .mic{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,#0A2A5E,#0B5CAD);display:flex;align-items:center;justify-content:center;font-size:22px}
+.mcard h3{font-size:21px;color:#0A2A5E}
+.mcard p{font-size:13px;color:#64748B;margin-top:-4px;line-height:1.45}
+.mcard label{display:flex;flex-direction:column;gap:5px;font-size:10.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#64748B}
+.mcard input{font-family:inherit;font-size:15px;border:1.5px solid #D5DCE6;border-radius:12px;padding:11px 13px;background:#F8FAFC;color:var(--ink);width:100%;text-transform:none;letter-spacing:0}
+.mcard input:focus{outline:none;border-color:#0B5CAD;background:#fff;box-shadow:0 0 0 4px rgba(11,92,173,.14)}
+.mcard .pw input{padding-right:44px}
+.merr{font-size:12.5px;font-weight:700;color:#8A5A00;min-height:16px}
+.mbtn{display:flex;gap:10px;justify-content:flex-end;margin-top:4px}
+.mbtn button{letter-spacing:0;text-transform:none;border-radius:22px;padding:11px 18px;font-weight:800;font-size:13.5px;font-family:inherit;cursor:pointer;border:1.5px solid #CBD5E1;background:#fff;color:#0A2A5E}
+.mbtn .mo{background:linear-gradient(120deg,#0A2A5E,#0B5CAD);border-color:#0A2A5E;color:#fff}
+.mbtn .mo:disabled{opacity:.6}
 .pbar.sum,.lbar.sum{cursor:default!important;outline:none!important}
 </style>
 </head>
@@ -593,9 +650,29 @@ body.editmode .trow:hover .name .title,body.editmode .trow:hover .ilabel{text-de
   </div>
 </main>
 </div><!-- /page -->
-<div class="lock" id="lock"><form><div class="lk">ORGANIZATIONAL RESILIENCE TEAM · KOC</div><h2>Awareness Campaigns <em>Roadmap</em></h2><p>This page is restricted. Enter the access password.</p>
-  <input type="password" placeholder="Access password" autocomplete="current-password" required><label><input type="checkbox" checked> Remember on this device</label>
-  <button type="submit">Open roadmap</button><div class="lmsg"></div></form></div>
+<div class="lock" id="lock">
+  <div class="lk-brand"><span class="rg1"></span><span class="rg2"></span>
+    <div class="lk-k">ORGANIZATIONAL RESILIENCE TEAM · HSE GROUP · KOC</div>
+    <h1>Awareness Campaigns<br><em>Roadmap</em></h1>
+    <p>Production progress, launch dates, approvals and evidence for every ORT awareness campaign – in one place.</p>
+    <div class="lk-gantt">
+      <div class="lk-row">PRODUCE<div class="lk-track"><i class="p" style="left:0;width:46%"></i><i class="l" style="left:40%;width:30%;animation-delay:.3s"></i></div></div>
+      <div class="lk-row">LAUNCH<div class="lk-track"><i class="p" style="left:12%;width:38%;animation-delay:.15s"></i><i class="l" style="left:48%;width:40%;animation-delay:.45s"></i></div></div>
+      <div class="lk-row">APPROVE<div class="lk-track"><i class="p" style="left:26%;width:30%;animation-delay:.3s"></i><i class="l" style="left:60%;width:36%;animation-delay:.6s"></i></div></div>
+    </div>
+  </div>
+  <div class="lk-side"><form class="lk-card" autocomplete="on">
+    <div class="lk-ic">🔒</div>
+    <h2>Welcome</h2>
+    <div class="sub2">Enter the access password to open the roadmap.</div>
+    <div class="pw"><input type="password" placeholder="Access password" autocomplete="current-password" required><button type="button" onclick="pwEye(this)" aria-label="Show password">👁</button></div>
+    <label class="rem"><input type="checkbox" checked> Remember on this device</label>
+    <button class="go" type="submit">Open roadmap →</button>
+    <div class="lmsg"></div>
+    <div class="foot">Restricted to the ORT team and KOC management</div>
+  </form></div>
+</div>
+<div class="mdl" id="mdl"><form class="mcard"></form></div>
 <div id="tip"></div>
 <div class="ghosttip" id="gtip"></div>
 <div class="toast" id="toast"></div>
@@ -1056,6 +1133,24 @@ const deliv=c=>(c.items||[]).filter(i=>!i.event);
 function campProd(c){const all=deliv(c);if(!all.some(i=>i.prod!=null))return null;return Math.round(all.reduce((a,i)=>a+(i.prod||0),0)/all.length)}
 function span(c,k){let a=null,b=null;(c.items||[]).forEach(i=>{const f=i.event?(k==='l'?i.date:null):i[k+'From'],t=i.event?(k==='l'?i.date:null):(i[k+'To']||i[k+'From']);if(f&&(!a||f<a))a=f;if(t&&(!b||t>b))b=t});return a?[a,b]:null}
 function toast(msg,btn,fn,ms=4200){const t=document.getElementById('toast');t.innerHTML=esc(msg)+(btn?`<button>${esc(btn)}</button>`:'');if(btn)t.querySelector('button').onclick=()=>{t.classList.remove('on');fn()};t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),ms)}
+function pwEye(b){const i=b.parentElement.querySelector('input');i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?'👁':'🙈'}
+function ask({icon='🔐',title,text='',fields=[],ok='OK',validate}){
+  return new Promise(res=>{
+    const M=document.getElementById('mdl'),F=M.querySelector('form');
+    F.innerHTML=`<div class="mic">${icon}</div><h3>${esc(title)}</h3>${text?`<p>${esc(text)}</p>`:''}
+      ${fields.map(f=>`<label>${esc(f.label||'')}${f.type==='password'?`<span class="pw"><input name="${f.k}" type="password" placeholder="${esc(f.placeholder||'')}" autocomplete="off"><button type="button" onclick="pwEye(this)">👁</button></span>`:`<input name="${f.k}" type="${f.type||'text'}" placeholder="${esc(f.placeholder||'')}" value="${esc(f.value||'')}">`}</label>`).join('')}
+      <div class="merr"></div><div class="mbtn"><button type="button" class="mc">Cancel</button><button type="submit" class="mo">${esc(ok)}</button></div>`;
+    M.classList.add('on');setTimeout(()=>{const i=F.querySelector('input');if(i)i.focus()},60);
+    const done=v=>{M.classList.remove('on');F.onsubmit=null;M.onkeydown=null;res(v)};
+    F.querySelector('.mc').onclick=()=>done(null);
+    M.onmousedown=e=>{if(e.target===M)done(null)};
+    M.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();done(null)}};
+    F.onsubmit=async e=>{e.preventDefault();const v={};fields.forEach(f=>v[f.k]=F.querySelector(`[name="${f.k}"]`).value.trim());
+      if(validate){const b=F.querySelector('.mo');b.disabled=true;const err=await validate(v);b.disabled=false;
+        if(err){F.querySelector('.merr').textContent=err;F.classList.remove('shake');void F.offsetWidth;F.classList.add('shake');const i=F.querySelector('input');if(i)i.select();return}}
+      done(v)};
+  });
+}
 function busy(b){document.getElementById('busy').classList.toggle('on',b)}
 
 /* ---------- approvals ---------- */
@@ -1399,15 +1494,17 @@ function refreshPanel(){if(!PCTX)return;const s=PANEL.querySelector('.pb2')?.scr
   if(c.t==='item')openItem(c.ci,c.ii);else if(c.t==='camp')openCamp(c.ci);else if(c.t==='set')openSettings();else if(c.t==='ap')openApprovals();
   const b=PANEL.querySelector('.pb2');if(b)b.scrollTop=s}
 const peopleOpts=v=>`<option value="">—</option>${[...new Set([...(DATA.people||[]).map(p=>p.name),v].filter(Boolean))].map(n=>`<option ${n===v?'selected':''}>${esc(n)}</option>`).join('')}<option value="__new">＋ New person…</option>`;
-function newPerson(){const name=prompt('Name of the person:');if(!name)return null;
-  const phone=prompt(`WhatsApp number for ${name} (optional, e.g. 965 9xxx xxxx):`)||'';const email=prompt(`Email for ${name} (optional):`)||'';
-  DATA.people=DATA.people||[];DATA.people.push({name:name.trim(),phone:phone.trim(),email:email.trim()});return name.trim()}
+async function newPerson(){
+  const v=await ask({icon:'👤',title:'New person',text:'Saved once, then chosen from the list everywhere.',ok:'Add person',
+    fields:[{k:'name',label:'Name',placeholder:'e.g. Khaled Hadi'},{k:'phone',label:'WhatsApp (optional)',type:'tel',placeholder:'965 9xxx xxxx'},{k:'email',label:'Email (optional)',type:'email',placeholder:'name@kockw.com'}],
+    validate:v=>v.name?'':'Please enter a name'});
+  if(!v)return null;pushUndo();DATA.people=DATA.people||[];DATA.people.push({name:v.name,phone:v.phone,email:v.email});return v.name}
 function bindFields(o,after){
   PANEL.querySelectorAll('[data-f]').forEach(el=>{
     const f=el.dataset.f,ev=(el.type==='checkbox'||el.tagName==='SELECT'||el.type==='date'||el.type==='color')?'change':'input';
     el.addEventListener(ev,()=>{
       let v=el.type==='checkbox'?el.checked:el.value;
-      if(el.tagName==='SELECT'&&v==='__new'){const n=newPerson();if(!n){el.value=o[f]||'';return}v=n;o[f]=v;changed();refreshPanel();return}
+      if(el.tagName==='SELECT'&&v==='__new'){newPerson().then(n=>{if(!n){el.value=o[f]||'';return}o[f]=n;changed();refreshPanel()});return}
       if(f==='prod'){v=+v;const o2=el.closest('.rg').querySelector('output');o2.textContent=v+'%';const nr=PANEL.querySelector('[data-x="nr"]');if(nr)nr.checked=false}
       if(f==='pending')v=v.split('\n').map(x=>x.trim()).filter(Boolean);
       if(v===''||v===false||(Array.isArray(v)&&!v.length))delete o[f];else o[f]=v;
@@ -1579,7 +1676,7 @@ function openSettings(){
     saveDraft();render()}));
   PANEL.querySelectorAll('[data-g]').forEach(el=>el.addEventListener(el.type==='date'?'change':'input',()=>{if(el.value)DATA[el.dataset.g]=el.value;else delete DATA[el.dataset.g];saveDraft();render()}));
 }
-function addPerson(){const n=newPerson();if(n){changed({panel:1})}}
+async function addPerson(){const n=await newPerson();if(n){changed({panel:1})}}
 function delPerson(i){if(!confirm('Remove this person from the list? (Existing assignments keep the name.)'))return;pushUndo();DATA.people.splice(i,1);changed({panel:1})}
 function discardAll(){if(!confirm('Discard every change since the last save?'))return;DATA=JSON.parse(ORIG_JSON);UNDO=[];clearDraft();closePanel();render()}
 function importFile(){const f=document.createElement('input');f.type='file';f.accept='.html,.htm,.json';
@@ -1690,14 +1787,14 @@ function showLock(){
     const ok=await loadOnline();
     if(ok===true){try{(L.querySelector('input[type=checkbox]').checked?localStorage:sessionStorage).setItem('ortView',VIEW_KEY)}catch(e){}
       L.classList.remove('on');liveChip();draftCheck();}
-    else{msg.textContent='Wrong password – try again.';inp.select()}};
+    else{msg.textContent='Wrong password – try again.';f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');inp.select()}};
 }
 async function ensurePin(){
   if(EDIT_PIN)return true;
-  const p=prompt('Enter the edit PIN to save changes:');if(!p)return false;
-  const r=await fetch('/api/data',{method:'POST',headers:{'x-edit-pin':p}});
-  if(r.ok){EDIT_PIN=p;try{sessionStorage.setItem('ortPin',p)}catch(e){};return true}
-  alert('Wrong edit PIN.');return false;
+  const v=await ask({icon:'🔐',title:'Edit PIN',text:'Enter the edit PIN to save your changes online. You only need it once per session.',ok:'Save changes',
+    fields:[{k:'pin',type:'password',placeholder:'Edit PIN'}],
+    validate:async v=>{if(!v.pin)return 'Please enter the PIN';try{const r=await fetch('/api/data',{method:'POST',headers:{'x-edit-pin':v.pin}});return r.ok?'':'Wrong PIN – try again'}catch(e){return 'No connection – try again'}}});
+  if(!v)return false;EDIT_PIN=v.pin;try{sessionStorage.setItem('ortPin',v.pin)}catch(e){};return true;
 }
 async function saveOnline(){
   if(!(await ensurePin()))return false;
