@@ -474,6 +474,8 @@ body.editmode .trow:hover .name .title,body.editmode .trow:hover .ilabel{text-de
 /* coming up */
 .upnext{margin:16px 48px 0;display:flex;gap:12px;overflow-x:auto;padding-bottom:4px}
 .upnext .uh{flex:0 0 auto;display:flex;flex-direction:column;justify-content:center;font-size:11px;font-weight:800;letter-spacing:2px;color:var(--navy);padding-right:4px}
+.upnext{scrollbar-width:thin}body.exporting .upnext{flex-wrap:wrap;overflow:visible}body.exporting .gscroll{overflow:visible}
+body.exporting .own .apv,body.exporting .own .nm{max-width:none;overflow:visible;text-overflow:clip;white-space:normal}
 .upnext .uh small{font-size:10.5px;letter-spacing:0;font-weight:600;color:var(--grey)}
 .uc{flex:0 0 auto;background:#fff;border-radius:14px;padding:10px 14px;box-shadow:0 8px 20px rgba(10,42,94,.08);display:flex;align-items:center;gap:12px;min-width:220px;cursor:pointer}
 .uc .d{width:44px;height:44px;border-radius:12px;background:var(--cl);color:var(--cd);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;line-height:1}
@@ -4448,14 +4450,16 @@ function draftCheck(){try{const d=localStorage.getItem(DRAFT_KEY);
 /* =====================================================================
    EXPORTS – PNG, PDF, PowerPoint evidence pack
    ===================================================================== */
-async function snap(jpeg,node){
+async function snap(jpeg,node,full=true){
   const wasEdit=EDIT;if(EDIT){EDIT=false;document.body.classList.remove('editmode');renderChart()}
-  document.body.classList.add('exporting');closeAll();
-  await new Promise(r=>setTimeout(r,150));
+  if(!OPEN)OPEN=new Set();const keepOpen=new Set(OPEN),keepAll=new Set(LISTALL);
+  if(full)DATA.campaigns.forEach(c=>{OPEN.add(c.id);LISTALL.add(c.id)});
+  document.body.classList.add('exporting');closeAll();render();
+  await new Promise(r=>setTimeout(r,350));
   node=node||document.getElementById('page');
   try{const o={pixelRatio:2,backgroundColor:'#F1F5FB',width:node.scrollWidth,height:node.scrollHeight,quality:.92,filter:n=>!(n.classList&&n.classList.contains('noexport'))};
     return await (jpeg?htmlToImage.toJpeg(node,o):htmlToImage.toPng(node,o));}
-  finally{document.body.classList.remove('exporting');if(wasEdit){EDIT=true;document.body.classList.add('editmode');renderChart()}}
+  finally{document.body.classList.remove('exporting');OPEN.clear();keepOpen.forEach(x=>OPEN.add(x));LISTALL.clear();keepAll.forEach(x=>LISTALL.add(x));if(wasEdit){EDIT=true;document.body.classList.add('editmode')}render()}
 }
 const fname=ext=>`ORT_Campaign_Roadmap_${TODAY}.${ext}`;
 async function exportPNG(){busy(true);try{const url=await snap();const a=document.createElement('a');a.href=url;a.download=fname('png');a.click()}catch(e){alert('Export failed: '+e.message)}busy(false)}
@@ -4474,7 +4478,7 @@ async function exportPPT(){
   try{
     FILTER='all';OPEN=new Set();setView('timeline',true);
     await new Promise(r=>setTimeout(r,250));
-    const snapG=await snap(false,document.querySelector('#gcard .ginner'));
+    const snapG=await snap(false,document.querySelector('#gcard .ginner'),false);
     const pres=new PptxGenJS();pres.layout='LAYOUT_WIDE';
     pres.title='ORT Awareness Campaigns – Evidence Pack';pres.author='Organizational Resilience Team – HSE Group, KOC';
     const F='Arial',NAVY='0A2A5E',KOC='0B5CAD',INK='0F172A',GREY='64748B',LINE='E2E8F0',ICE='F2F7FD',GOLD='C49A2C';
