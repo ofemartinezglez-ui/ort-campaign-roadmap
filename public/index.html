@@ -602,6 +602,11 @@ body.booting #page{visibility:hidden}
 .camp.tent .ev{background:#fff}
 
 
+.nchips{display:flex;flex-wrap:wrap;gap:7px}
+.nchip{display:flex;align-items:center;gap:6px;border:1.5px solid #D5DCE6;background:#fff;border-radius:20px;padding:5px 11px 5px 5px;font:600 12.5px inherit;font-family:inherit;color:#334155;cursor:pointer}
+.nchip em{font-style:normal;font-size:9.5px;font-weight:800;background:#E3ECF8;color:#0A2A5E;padding:1px 6px;border-radius:8px}
+.nchip.on{border-color:#0A2A5E;background:#0A2A5E;color:#fff}.nchip.on em{background:rgba(255,255,255,.2);color:#fff}.nchip.on .av{background:#fff;color:#0A2A5E}
+.nhint{font-size:11.5px!important;color:#64748B!important;margin:0!important;min-height:0}
 /* ===== list view v3 (visual) ===== */
 .lc3{break-inside:avoid;display:inline-block;width:100%;margin-bottom:18px;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 14px 32px -18px rgba(10,42,94,.35),0 2px 6px rgba(10,42,94,.05);transition:transform .2s,box-shadow .2s}
 .lc3:hover{transform:translateY(-2px);box-shadow:0 20px 40px -18px rgba(10,42,94,.4)}
@@ -3913,11 +3918,12 @@ const isDirty=()=>JSON.stringify(DATA)!==ORIG_JSON;
 function markDirty(){const d=document.getElementById('dirty');if(!d)return;d.textContent=isDirty()?'● Unsaved changes':'';document.getElementById('undoBtn').disabled=!UNDO.length}
 function saveDraft(){try{localStorage.setItem(DRAFT_KEY,JSON.stringify(DATA))}catch(e){}}
 function clearDraft(){try{localStorage.removeItem(DRAFT_KEY)}catch(e){}}
-async function saveAll(){
-  const prev=DATA.statusDate;DATA.statusDate=fdy(TODAY);let ok=true;
+async function saveAll(opts={}){
+  const before=ORIG_JSON,prev=DATA.statusDate;DATA.statusDate=fdy(TODAY);let ok=true;
   if(ONLINE){ok=await saveOnline();if(!ok)DATA.statusDate=prev;}
   else{downloadFile();ORIG_JSON=JSON.stringify(DATA);clearDraft();render();toast('Saved as a new file – that file is now your latest version',null,null,6000)}
   if(ok&&EDIT){closeAll();toggleEdit()} // saving also finishes edit mode
+  if(ok&&!opts.quiet)setTimeout(()=>openNotify(before),EDIT?0:350);
 }
 function toggleEdit(){
   if(EDIT&&isDirty()&&confirm('You have unsaved changes. Save them now?\n\n(Cancel = leave edit mode; changes stay on screen and in the draft)'))saveAll();
@@ -4062,6 +4068,69 @@ async function waSend(phone,text,who){
   M.onmousedown=ev=>{if(ev.target===M)M.classList.remove('on')};F.onsubmit=ev=>ev.preventDefault();
 }
 
+/* ---- notify the team after saving ---- */
+const AP_TXT=it=>it.launched?'✅ launched':it.approval==='approved'?'✅ approved':it.approval==='changes'?'✏️ changes requested':it.approval==='pending'?'⏳ awaiting approval':'not approved yet';
+function changeGroups(beforeJSON){
+  let B;try{B=JSON.parse(beforeJSON)}catch(e){return []}
+  const out=[],bc={};(B.campaigns||[]).forEach(c=>bc[c.id]=c);
+  const dr=(a,b)=>a?rng(a,b):'TBC';
+  DATA.campaigns.forEach(c=>{const o=bc[c.id],L=[];
+    if(!o){L.push('➕ New campaign added');}
+    else{
+      if(o.name!==c.name)L.push(`Renamed (was “${o.name}”)`);
+      if(o.status!==c.status)L.push(`Status: ${STATUS[o.status]?.txt||o.status} → ${STATUS[c.status]?.txt||c.status}`);
+      const bi={};(o.items||[]).forEach(i=>bi[i.id||i.name]=i);
+      (c.items||[]).forEach(i=>{const p=bi[i.id||i.name],d=[];delete bi[i.id||i.name];
+        if(!p){d.push(i.event?`added (${i.date?fd(i.date):'TBC'})`:`added – launch ${dr(i.lFrom,i.lTo)}`);}
+        else{
+          if(i.event){if(p.date!==i.date)d.push(`date ${p.date?fd(p.date):'TBC'} → ${i.date?fd(i.date):'TBC'}`)}
+          else{
+            if(p.lFrom!==i.lFrom||p.lTo!==i.lTo)d.push(`launch ${dr(p.lFrom,p.lTo)} → ${dr(i.lFrom,i.lTo)}`);
+            if(p.pFrom!==i.pFrom||p.pTo!==i.pTo)d.push(`production ${dr(p.pFrom,p.pTo)} → ${dr(i.pFrom,i.pTo)}`);
+            if((p.prod??null)!==(i.prod??null))d.push(`${i.prod>=100?'produced ✔':`production ${p.prod??0}% → ${i.prod??0}%`}`);
+            if(!!p.launched!==!!i.launched&&i.launched)d.push('🚀 launched');
+          }
+          if((p.approval||'')!==(i.approval||'')&&!(i.launched&&!p.launched))d.push(AP_TXT(i));
+          if((p.owner||'')!==(i.owner||'')&&i.owner)d.push(`responsible: ${i.owner}`);
+        }
+        if(d.length)L.push(`${i.name}: ${d.join(' · ')}`)});
+      Object.values(bi).forEach(i=>L.push(`${i.name}: removed`));
+    }
+    if(L.length)out.push({c,lines:L})});
+  return out}
+function notifyText(groups,to){
+  const g=to.length===1?(to[0]===tlName()?tlGreet():to[0].split(/\s+/)[0]):'all';
+  const body=groups.map(({c,lines})=>`*${c.name}*\n`+lines.map(l=>'• '+l).join('\n')).join('\n\n');
+  const link=pageLink();
+  return `Dear ${g},\n\nI have just updated the Awareness Campaigns Roadmap (${fd(TODAY)}). What changed:\n\n${body}${link?`\n\nFull roadmap: ${link}`:''}\n\nRegards,\n${DATA.sender||'ORT'}`}
+function openNotify(beforeJSON){
+  const groups=changeGroups(beforeJSON);if(!groups.length)return;
+  const me=(DATA.sender||'').split(/\s+[–-]\s+/)[0].trim().toLowerCase();
+  const ppl=(DATA.people||[]).map(p=>p.name).filter(n=>n&&n.toLowerCase()!==me);
+  let sel;try{sel=JSON.parse(localStorage.getItem('ortNotifyTo')||'null')}catch(e){}
+  if(!Array.isArray(sel))sel=ppl.filter(n=>n===tlName()||/^(sarah|eman)\b/i.test(n));
+  sel=sel.filter(n=>ppl.includes(n));
+  const M=document.getElementById('mdl'),F=M.querySelector('form');let edited=false;
+  const draw=()=>{const n=groups.reduce((a,g)=>a+g.lines.length,0);
+    F.innerHTML=`<div class="mic" style="background:linear-gradient(135deg,#1F8F5A,#2E9E6B)">✅</div><h3>Saved! Let the team know?</h3>
+    <p>${n} change${n===1?'':'s'} in ${groups.length} campaign${groups.length===1?'':'s'}. Choose who gets the update:</p>
+    <div class="nchips">${ppl.map(x=>`<button type="button" class="nchip ${sel.includes(x)?'on':''}" data-n="${esc(x)}"><span class="av sm">${esc(initials(x))}</span>${esc(x)}${x===tlName()?' <em>TL</em>':''}</button>`).join('')}</div>
+    <label>Message – you can edit it<textarea rows="10" style="font-family:inherit;font-size:12.5px;border:1.5px solid #D5DCE6;border-radius:12px;padding:10px;resize:vertical;text-transform:none;letter-spacing:0;font-weight:500;color:#0F172A">${esc(notifyText(groups,sel))}</textarea></label>
+    <p class="nhint">${sel.length>1?'📱 WhatsApp with several people: the QR opens WhatsApp so you can pick your <b>team group</b> (or send it to each one).':sel.length===1&&!person(sel[0]).phone?'📱 No WhatsApp number saved – you will pick the chat on your phone.':''}</p>
+    <div class="mbtn"><button type="button" class="mc">Not now</button><button type="button" class="mo em" style="background:#0A2A5E" ${sel.length?'':'disabled'}>✉ Email</button><button type="button" class="mo wa" style="background:#1F8F5A;border-color:#1F8F5A" ${sel.length?'':'disabled'}>WhatsApp</button></div>`;
+    const ta=F.querySelector('textarea');ta.oninput=()=>edited=true;
+    F.querySelectorAll('.nchip').forEach(b=>b.onclick=()=>{const x=b.dataset.n,keep=edited?ta.value:null;sel=sel.includes(x)?sel.filter(y=>y!==x):[...sel,x];draw();if(keep!=null){F.querySelector('textarea').value=keep;edited=true}});
+    F.querySelector('.mc').onclick=()=>M.classList.remove('on');
+    const go=kind=>{const txt=F.querySelector('textarea').value;try{localStorage.setItem('ortNotifyTo',JSON.stringify(sel))}catch(e){}
+      if(kind==='wa'){const ph=sel.length===1?person(sel[0]).phone:'';setTimeout(()=>waSend(ph||'',txt,sel.length===1?sel[0]:''),50)}
+      else{const em=sel.map(x=>person(x).email).filter(Boolean).join(',');const a=document.createElement('a');a.href=`mailto:${encodeURIComponent(em).replace(/%2C/g,',')}?subject=${encodeURIComponent('Awareness campaigns roadmap – updated '+fd(TODAY))}&body=${encodeURIComponent(txt.replace(/\*/g,''))}`;a.click()}
+      M.classList.remove('on')};
+    F.querySelector('.wa').onclick=()=>go('wa');F.querySelector('.em').onclick=()=>go('em');
+  };
+  draw();M.classList.add('on');F.onsubmit=e=>e.preventDefault();
+  M.onmousedown=e=>{if(e.target===M)M.classList.remove('on')};
+}
+
 /* ---- send to team leader ---- */
 function tlName(){if(DATA.tl)return DATA.tl;const n={};DATA.campaigns.forEach(c=>[c,...(c.items||[])].forEach(o=>{if(o.approver)n[o.approver]=(n[o.approver]||0)+1}));return Object.entries(n).sort((a,b)=>b[1]-a[1])[0]?.[0]||''}
 function tlGreet(){if(DATA.tlGreet)return DATA.tlGreet;const n=tlName();return /khaled hadi/i.test(n)?'Bu Hadi':(n.split(/\s+/)[0]||'')}
@@ -4096,7 +4165,7 @@ function openSendTL(){
     const send=kind=>{const txt=F.querySelector('textarea').value,mark=F.querySelector('input[type=checkbox]').checked;
       if(kind==='wa')setTimeout(()=>waSend(p.phone,txt,to),50);
       else{const a=document.createElement('a');a.href=`mailto:${encodeURIComponent(p.email||'')}?subject=${encodeURIComponent(scope==='pending'?'Awareness campaigns – dates pending your approval':'Awareness campaigns – status summary & dates for approval')}&body=${encodeURIComponent(txt.replace(/\*/g,''))}`;a.click()}
-      if(mark){pushUndo();let k=0;tlItems(scope).forEach(({c,rows})=>rows.forEach(({it})=>{if(it.approval!=='approved'&&!it.launched){it.approval='pending';it.requestedOn=TODAY;if(!it.approver)it.approver=to;k++}}));changed();if(!EDIT&&ONLINE&&k)saveAll();
+      if(mark){pushUndo();let k=0;tlItems(scope).forEach(({c,rows})=>rows.forEach(({it})=>{if(it.approval!=='approved'&&!it.launched){it.approval='pending';it.requestedOn=TODAY;if(!it.approver)it.approver=to;k++}}));changed();if(!EDIT&&ONLINE&&k)saveAll({quiet:true});
         toast(`${kind==='wa'?'WhatsApp':'Email'} opened for ${to} – ${k} item(s) marked “Dates awaiting approval”`+(!EDIT&&!ONLINE&&k?' (click ✎ Edit → Save to keep it)':''),null,null,6000)}
       M.classList.remove('on')};
     F.querySelector('.wa').onclick=()=>send('wa');F.querySelector('.em').onclick=()=>send('em');
