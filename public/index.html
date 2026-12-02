@@ -1451,7 +1451,7 @@ chart.addEventListener('pointerup',endDrag);chart.addEventListener('pointercance
 const DRAFT_KEY="ortRoadmapDraftV2"+(/^https?:/.test(location.protocol)?'@'+location.host:'');
 function pushUndo(){UNDO.push(JSON.stringify(DATA));if(UNDO.length>60)UNDO.shift()}
 function changed(opts={}){render();saveDraft();if(opts.panel)refreshPanel()}
-function undo(){if(!UNDO.length){toast('Nothing to undo');return}DATA=JSON.parse(UNDO.pop());render();saveDraft();closePanel();toast('Undone')}
+function undo(){if(!UNDO.length){toast('Nothing to undo');return}DATA=JSON.parse(UNDO.pop());render();saveDraft();if(PCTX)refreshPanel();toast('Undone')}
 document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&EDIT&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();undo()}
   if(e.key==='Escape'){closeAll()}
@@ -1566,11 +1566,15 @@ function sendAp(kind,ci,ii){
 }
 function setAp(ci,ii,s){pushUndo();const c=DATA.campaigns[ci],list=ii<0?[c,...(c.items||[])]:[c.items[ii]];
   list.forEach(o=>{o.approval=s;if(s==='approved')o.approvedOn=TODAY;else delete o.approvedOn});changed({panel:1})}
+function setApOne(ci,ii,v){pushUndo();const o=tgt(ci,ii);if(!v){delete o.approval;delete o.approvedOn;delete o.requestedOn}else{o.approval=v;if(v==='approved')o.approvedOn=o.approvedOn||TODAY;else delete o.approvedOn;if(v==='pending')o.requestedOn=o.requestedOn||TODAY}changed({panel:1})}
 function apSection(ci,ii){const o=tgt(ci,ii),c=DATA.campaigns[ci];const m=apMessage(ci,ii),p=person(m.to);
   return `<div class="sec"><h4>📨 DATE APPROVAL</h4><div class="apbox">
     <div class="apnow">${apvHTML(o)||'<span class="hint2">No approver yet – choose one above.</span>'}${o.requestedOn&&o.approval==='pending'?`<span class="hint2">requested ${fdy(o.requestedOn)}</span>`:''}</div>
+    <label>Status <span style="font-weight:600;text-transform:none;letter-spacing:0">(change it here if it was set by mistake)</span><select onchange="setApOne(${ci},${ii},this.value)">${[['','— Not requested yet'],['tosend','⚠ Dates need approval'],['pending','⏳ Dates awaiting approval'],['approved','✓ Dates approved'],['changes','✎ Date changes requested']].map(([v,t])=>`<option value="${v}" ${v===(o.approval||'')?'selected':''}>${t}</option>`).join('')}</select></label>
+    ${o.approval==='approved'?`<label>Approved on<input type="date" value="${o.approvedOn||''}" onchange="pushUndo();tgt(${ci},${ii}).approvedOn=this.value;changed()"></label>`:''}
+    ${o.approval==='pending'?`<label>Requested on<input type="date" value="${o.requestedOn||''}" onchange="pushUndo();tgt(${ci},${ii}).requestedOn=this.value;changed()"></label>`:''}
     <div class="apbtns"><button class="wa" onclick="sendAp('wa',${ci},${ii})" ${m.to?'':'disabled'}>WhatsApp</button><button class="em" onclick="sendAp('em',${ci},${ii})" ${m.to?'':'disabled'}>Email</button>
-      <button onclick="setAp(${ci},${ii},'approved')">✓ Approved</button><button onclick="setAp(${ci},${ii},'changes')">✎ Changes</button></div>
+      <button onclick="setAp(${ci},${ii},'approved')">✓ Approved${ii<0?' (all)':''}</button><button onclick="setAp(${ci},${ii},'changes')">✎ Changes</button></div>
     <div class="hint2">${m.to?`Sends to <b>${esc(m.to)}</b>${p.phone?' · WhatsApp '+esc(p.phone):' · no WhatsApp number saved'}${p.email?' · '+esc(p.email):' · no email saved'}. The message already includes the production and launch dates${ii<0?' of every deliverable':''}.`:'Choose an approver (or responsible) to enable the buttons.'}</div>
   </div></div>`}
 
@@ -1597,7 +1601,7 @@ function openItem(ci,ii,focusAp){
     ${evSection(ci,ii)}
     <button class="danger2" onclick="delItem(${ci},${ii})">Delete this ${ev?'event':'deliverable'}</button>
   </div>
-  <div class="pf"><button onclick="closePanel()">Close</button></div>`;
+  <div class="pf"><button onclick="undo()" title="Undo last change">↶ Undo</button><span style="flex:1"></span><button onclick="closePanel()">Close</button><button class="pri" onclick="saveAll()">💾 Save</button></div>`;
   openPanel(html,vars(c),{t:'item',ci,ii});
   bindFields(it,(f,el)=>{
     if(['pFrom','pTo','lFrom','lTo'].includes(f)){const k=f[0];
@@ -1638,7 +1642,7 @@ function openCamp(ci){
       <label class="full" style="margin-top:12px">Items without dates yet (one per line)<textarea rows="3" data-f="pending">${esc((c.pending||[]).join('\n'))}</textarea></label></div>
     ${evSection(ci,-1)}
     <button class="danger2" onclick="delCamp(${ci})">Delete this campaign</button>
-  </div><div class="pf"><button onclick="closePanel()">Close</button></div>`;
+  </div><div class="pf"><button onclick="undo()" title="Undo last change">↶ Undo</button><span style="flex:1"></span><button onclick="closePanel()">Close</button><button class="pri" onclick="saveAll()">💾 Save</button></div>`;
   openPanel(html,vars(c),{t:'camp',ci});
   bindFields(c,(f)=>{
     if(f==='owner'||f==='approver'){(c.items||[]).forEach(it=>{if(!it[f])it[f]=c[f]});}
@@ -1669,7 +1673,7 @@ function openSettings(){
     <div class="sec"><h4>⇪ IMPORT</h4><div class="hint2" style="margin-bottom:8px">Bring in the data from a previous roadmap file (older versions are converted automatically).</div>
       <div class="evadd"><button onclick="importFile()">Import from a roadmap file…</button></div></div>
     <div class="sec"><h4>↺ DISCARD</h4><div class="evadd"><button onclick="discardAll()">Discard all unsaved changes</button></div></div>
-  </div><div class="pf"><button onclick="closePanel()">Close</button></div>`;
+  </div><div class="pf"><button onclick="undo()" title="Undo last change">↶ Undo</button><span style="flex:1"></span><button onclick="closePanel()">Close</button><button class="pri" onclick="saveAll()">💾 Save</button></div>`;
   openPanel(html,'',{t:'set'});
   PANEL.querySelectorAll('[data-p]').forEach(el=>el.addEventListener('input',()=>{const p=DATA.people[+el.dataset.p],old=p.name;p[el.dataset.pk]=el.value;
     if(el.dataset.pk==='name'){DATA.campaigns.forEach(c=>[c,...(c.items||[])].forEach(o=>{if(o.owner===old)o.owner=el.value;if(o.approver===old)o.approver=el.value}))}
@@ -1694,7 +1698,7 @@ function openApprovals(){
   <div class="pb2"><div class="sec">${q.map(({ci,ii,c,it})=>`<div class="aprow"><span class="sw" style="background:${c.color}"></span><div class="t" style="cursor:pointer" onclick="openItem(${ci},${ii})"><b>${esc(it.name)}</b><small>${esc(c.name)} · Launch ${it.lFrom?rng(it.lFrom,it.lTo):it.date?fd(it.date):'TBC'}</small>${apvHTML(it)}</div>
     <button class="wa" onclick="sendAp('wa',${ci},${ii})">WA</button><button class="em" onclick="sendAp('em',${ci},${ii})">✉</button><button class="ok" onclick="setAp(${ci},${ii},'approved')">✓</button></div>`).join('')||'<div class="hint2">Nothing pending. Set an approver on a deliverable to request approval.</div>'}</div>
   <div class="hint2">WA = WhatsApp message with the dates already written · ✉ = email · ✓ = mark approved when they reply.</div></div>
-  <div class="pf"><button onclick="closePanel()">Close</button></div>`;
+  <div class="pf"><button onclick="undo()" title="Undo last change">↶ Undo</button><span style="flex:1"></span><button onclick="closePanel()">Close</button><button class="pri" onclick="saveAll()">💾 Save</button></div>`;
   openPanel(html,'',{t:'ap'});
 }
 
