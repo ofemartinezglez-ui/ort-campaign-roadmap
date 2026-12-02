@@ -607,51 +607,66 @@ body.booting #page{visibility:hidden}
 .nchip em{font-style:normal;font-size:9.5px;font-weight:800;background:#E3ECF8;color:#0A2A5E;padding:1px 6px;border-radius:8px}
 .nchip.on{border-color:#0A2A5E;background:#0A2A5E;color:#fff}.nchip.on em{background:rgba(255,255,255,.2);color:#fff}.nchip.on .av{background:#fff;color:#0A2A5E}
 .nhint{font-size:11.5px!important;color:#64748B!important;margin:0!important;min-height:0}
-/* ===== list view v3 (visual) ===== */
-.lc3{break-inside:avoid;display:inline-block;width:100%;margin-bottom:18px;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 14px 32px -18px rgba(10,42,94,.35),0 2px 6px rgba(10,42,94,.05);transition:transform .2s,box-shadow .2s}
-.lc3:hover{transform:translateY(-2px);box-shadow:0 20px 40px -18px rgba(10,42,94,.4)}
-.lc3.hide{display:none}
-.lc3-h{position:relative;display:flex;align-items:center;gap:12px;padding:16px 16px 15px;color:#fff;cursor:pointer;overflow:hidden;background:linear-gradient(120deg,var(--cd),var(--c) 70%,var(--c2))}
-.lc3-bg{position:absolute;right:-40px;top:-60px;width:170px;height:170px;border-radius:50%;border:24px solid rgba(255,255,255,.10)}
-.lc3-n{position:relative;width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px}
-.lc3-t{position:relative;flex:1;min-width:0}
-.lc3-t b{display:block;font-size:15.5px;font-weight:800;letter-spacing:.2px;line-height:1.2}
-.lc3-t span{font-size:10.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;opacity:.85}
-.lc3-r{position:relative;flex:0 0 auto}
-.lc3.tent .lc3-t,.lc3.tent .lc3-n{text-shadow:0 1px 3px rgba(0,0,0,.45)}
-.lc3.tent .lc3-h{background:repeating-linear-gradient(135deg,var(--cm) 0 10px,var(--c) 10px 20px)}
-.lc3-b{padding:14px 16px 6px}
-.lc3-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.lc3-stats>div{background:var(--cl);border-radius:14px;padding:9px 12px;min-width:0}
-.lc3-stats small{display:block;font-size:9.5px;font-weight:800;letter-spacing:1.3px;color:var(--cd);opacity:.75}
-.lc3-stats b{font-size:15px;color:var(--cd)}
-.lc3-stats em{display:block;font-style:normal;font-size:11px;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lc3-ap{margin-top:12px}
+
+/* ===== list view v4 (clean, equal cards) ===== */
+body.vlist .listv{display:grid!important;columns:auto!important;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px;align-items:stretch}
 .apstack{display:flex;height:8px;border-radius:6px;overflow:hidden;background:#EEF1F5;gap:2px}
 .apstack i{display:block;height:100%}
 .apstack .ok,.aplg .ok{background:#2E9E6B}.apstack .pend,.aplg .pend{background:#D9A520}.apstack .none,.aplg .none{background:#CBD5E1}
 .aplg{display:flex;gap:12px;margin-top:6px;font-size:11px;font-weight:700;color:#475569;flex-wrap:wrap}
 .aplg span{display:flex;align-items:center;gap:5px}.aplg i{width:8px;height:8px;border-radius:50%;display:inline-block}
-.lc3-own{margin-top:12px;padding-top:10px;border-top:1px solid #EEF2F7}.lc3-own .own{padding:0}
-.lc3-list{display:none;margin-top:12px;border-top:1px solid #EEF2F7;padding-top:6px}
-.lc3.open .lc3-list{display:block}
-.tl-row{display:flex;gap:12px;position:relative;padding:9px 0}
-.tl-row:not(:last-child):before{content:"";position:absolute;left:8px;top:28px;bottom:-9px;width:2px;background:#EEF2F7}
-.tl-dot{flex:0 0 18px;height:18px;border-radius:50%;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;box-shadow:0 0 0 3px #fff;position:relative;z-index:1}
-.tl-dot.ok{background:#2E9E6B}.tl-dot.pend{background:#D9A520}.tl-dot.tosend{background:#E07B12}.tl-dot.chg{background:#6B5BC2}.tl-dot.none{background:#CBD5E1}
-.tl-main{flex:1;min-width:0}
-.tl-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
-.tl-top b{font-size:13px;line-height:1.3}
-.tl-date{flex:0 0 auto;font-size:11.5px;font-weight:800;color:var(--cd);background:var(--cl);padding:2px 9px;border-radius:10px;white-space:nowrap}
-.tl-date.done{background:#DDF1EA;color:#1D6B52}
-.tl-main small{display:block;font-size:11px;color:var(--grey)}
-.tl-main .lm{margin-top:4px}
-.lc3-tg{display:block;width:calc(100% + 32px);margin:12px -16px 0;border:none;border-top:1px solid #EEF2F7;background:#FAFBFD;color:var(--cd);font-weight:800;font-size:12.5px;padding:11px;cursor:pointer;font-family:inherit}
-.lc3-tg:hover{background:var(--cl)}
-.lc3-ib{position:relative;flex:0 0 30px;width:30px;height:30px;border-radius:50%;border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);color:#fff;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
-.lc3-ib:hover{background:rgba(255,255,255,.3)}
-body.editmode #tlBtn{display:none}
-.btn.tlb{background:#0A2A5E;color:#fff;border-color:#0A2A5E}
+.lc4{display:flex;flex-direction:column;background:#fff;border-radius:18px;border:1px solid #E6EBF2;border-top:4px solid var(--c);box-shadow:0 8px 22px -16px rgba(10,42,94,.3);overflow:hidden;min-width:0}
+.lc4.hide{display:none}
+.lc4.open{grid-column:1/-1}
+.lc4.tent{border-top-style:dashed}
+.l4-h{display:flex;align-items:center;gap:12px;padding:14px 16px 10px}
+.l4-n{flex:0 0 34px;height:34px;border-radius:10px;background:var(--c);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px}
+.lc4.tent .l4-n{background:repeating-linear-gradient(135deg,var(--cm) 0 6px,var(--c) 6px 12px)}
+.l4-t{flex:1;min-width:0}
+.l4-t b{display:block;font-size:15px;font-weight:800;color:#0F172A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.l4-t span{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:#64748B}
+.l4-t span i{width:7px;height:7px;border-radius:50%;background:var(--c)}
+.l4-i{flex:0 0 26px;width:26px;height:26px;border-radius:50%;border:1.5px solid #CBD5E1;background:#fff;color:#64748B;font:italic 700 13px Georgia,serif;cursor:pointer;padding:0}
+.l4-i:hover{border-color:var(--c);color:var(--c)}
+.l4-r{flex:0 0 auto}
+.l4-main{padding:0 16px 14px;display:flex;flex-direction:column;gap:12px}
+.lc4.open .l4-main{display:grid;grid-template-columns:1.3fr 1fr 1fr;align-items:center;gap:16px}
+.l4-s{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.l4-s>div{background:#F5F7FA;border-radius:12px;padding:8px 11px;min-width:0}
+.l4-s small,.l4-ap small{display:block;font-size:9.5px;font-weight:800;letter-spacing:1.2px;color:#64748B}
+.l4-s b{display:block;font-size:14.5px;color:#0F172A}
+.l4-s em{display:block;font-style:normal;font-size:11px;color:#64748B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.l4-ap small{margin-bottom:5px}
+.l4-o{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#334155;white-space:nowrap;overflow:hidden;min-width:0}
+.l4-o span:not(.av){overflow:hidden;text-overflow:ellipsis}
+.l4-o em{font-style:normal;color:#64748B;font-weight:600}
+.l4-o .sep{font-style:normal;color:#CBD5E1}
+.mut{color:#94A3B8}
+.l4-tg{margin-top:auto;border:none;border-top:1px solid #EEF2F7;background:#FAFBFD;color:#0A2A5E;font-weight:800;font-size:12.5px;padding:10px;cursor:pointer;font-family:inherit}
+.l4-tg:hover:not(:disabled){background:#EEF3FA}.l4-tg:disabled{color:#94A3B8;cursor:default}
+.dtab{margin:0 16px 14px;border:1px solid #EEF2F7;border-radius:12px;overflow:hidden}
+.dt-h,.dt-r{display:grid;grid-template-columns:2.2fr 1.3fr 1.1fr 1.2fr 1.3fr;gap:12px;align-items:center;padding:9px 14px}
+.dt-h{background:#F5F7FA;font-size:9.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#64748B}
+.dt-r{border-top:1px solid #EEF2F7;font-size:12.5px;color:#334155}
+.dt-r:nth-child(odd){background:#FCFDFE}
+.dt-n{display:flex;gap:10px;align-items:flex-start;min-width:0}.dt-n .apd{margin-top:5px;flex:0 0 auto}
+.dt-n b{font-size:13px;color:#0F172A}.dt-n small,.dt-c small{display:block;font-size:11px;color:#64748B}
+.dt-c{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.dt-c small{flex-basis:100%}
+.dt-c b.lok{color:#1D6B52}
+.dt-c .mb{display:inline-block;width:56px;height:6px;border-radius:4px;background:#EADFC2;overflow:hidden}
+.dt-c .mb i{display:block;height:100%;background:#C49A2C}
+.l4-o{height:22px}
+.l4-o .sep{font-size:14px;margin:0 2px}
+@media (max-width:900px){
+  body.vlist .listv{grid-template-columns:1fr}
+  .lc4.open .l4-main{display:flex;align-items:stretch}
+  .l4-t b{white-space:normal}
+  .dt-h{display:none}
+  .dt-r{grid-template-columns:1fr 1fr;gap:6px 12px;padding:11px 12px}
+  .dt-n{grid-column:1/-1}
+  .dt-c:before{content:attr(data-h);flex-basis:100%;font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#94A3B8}
+}
 /* ===== list view v2 ===== */
 body.vlist .listv{display:block;columns:3 380px;column-gap:16px}
 .listv .lc{break-inside:avoid;margin-bottom:16px;display:inline-block;width:100%}
@@ -3758,46 +3773,44 @@ function barHTML(c,a,b,k,o={}){
 let LISTALL=new Set();
 const apCls=i=>i.launched||i.approval==='approved'?'ok':i.approval==='pending'?'pend':i.approval==='tosend'?'tosend':i.approval==='changes'?'chg':'none';
 const apShort=i=>i.launched?'launched':i.approval==='approved'?'dates approved':i.approval==='pending'?'dates awaiting approval':i.approval==='tosend'?'dates need approval':i.approval==='changes'?'date changes requested':'dates not approved yet';
-function miniRing(p,size=46){const R=size/2-5,C=2*Math.PI*R,v=p==null?0:p;
-  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle cx="${size/2}" cy="${size/2}" r="${R}" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="5"/><circle cx="${size/2}" cy="${size/2}" r="${R}" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-v/100)}" transform="rotate(-90 ${size/2} ${size/2})"/><text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-size="11.5" font-weight="800" fill="#fff">${p==null?'—':p+'%'}</text></svg>`}
+function ringC(p,col,size=44){const R=size/2-4,C=2*Math.PI*R,v=p==null?0:p;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle cx="${size/2}" cy="${size/2}" r="${R}" fill="none" stroke="#E8EDF3" stroke-width="4.5"/><circle cx="${size/2}" cy="${size/2}" r="${R}" fill="none" stroke="${col}" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-v/100)}" transform="rotate(-90 ${size/2} ${size/2})"/><text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="800" fill="#0F172A">${p==null?'—':p+'%'}</text></svg>`}
 function renderList(){
   const C=DATA.campaigns;
   document.getElementById('listv').innerHTML=C.map((c,ix)=>{
-    const cp=campProd(c),items=c.items||[],ls=span(c,'l');
+    const cp=campProd(c),items=c.items||[],ls=span(c,'l'),pend=c.pending||[];
     const nev=evCount(c)+items.reduce((a,i)=>a+evCount(i),0);
     const nxt=items.map(i=>({n:i.name,d:i.event?i.date:i.lFrom,l:i.launched})).filter(i=>i.d&&!i.l&&i.d>=TODAY).sort((a,b)=>a.d<b.d?-1:1)[0];
     const okN=items.filter(i=>i.launched||i.approval==='approved').length,pdN=items.filter(i=>i.approval==='pending').length,otN=items.length-okN-pdN,tot=Math.max(1,items.length);
-    const showAll=LISTALL.has(c.id)||items.length<=5,shown=showAll?items:items.slice(0,4);
-    const open=OPEN&&OPEN.has(c.id);
-    const row=i=>{const when=i.event?(i.date?fd(i.date):'TBC'):(i.lFrom?rng(i.lFrom,i.lTo):'TBC');
-      const meta=[];
-      if(!i.event&&i.prod!=null)meta.push(`<span class="mb"><i style="width:${i.prod}%"></i></span>${i.prod>=100?'produced':i.prod+'%'}`);
-      if(!i.event&&i.pFrom)meta.push('prod. '+rng(i.pFrom,i.pTo));
-      if(i.owner)meta.push(`<span class="av sm">${esc(initials(i.owner))}</span>${esc(i.owner)}`);
-      return `<div class="tl-row"><span class="tl-dot ${apCls(i)}">${i.event?'◆':''}</span>
-        <div class="tl-main"><div class="tl-top"><b>${esc(i.name)}${clip(ix,evCount(i))}</b><span class="tl-date ${i.launched?'done':''}">${i.launched?'✓ ':''}${when}</span></div>
-        ${i.note?`<small>${esc(i.note)}</small>`:''}<div class="lm">${meta.join('<em>·</em>')}${meta.length?'<em>·</em>':''}<span class="st2 ${apCls(i)}">${apShort(i)}</span></div></div></div>`};
-    return `<div class="lc3 ${open?'open':''} ${c.status==='tbc'?'tent':''} ${FILTER!=='all'&&c.status!==FILTER?'hide':''}" style="${vars(c)}">
-      <div class="lc3-h" onclick="toggleListCard(this,'${c.id}')">
-        <span class="lc3-bg"></span>
-        <div class="lc3-n">${ix+1}</div>
-        <div class="lc3-t"><b>${esc(c.name)}</b><span>${esc(stOf(c))}${nev?` · 📎 ${nev}`:''}</span></div>
-        <button class="lc3-ib noexport" onclick="event.stopPropagation();openD(${ix})" title="Details & evidence">ⓘ</button>
-        <div class="lc3-r">${c.status==='tbc'&&!deliv(c).length?'':miniRing(cp)}</div>
+    const open=OPEN&&OPEN.has(c.id),nAll=items.length+pend.length;
+    const resp=[c.owner&&`<span class="av sm">${esc(initials(c.owner))}</span><span>${esc(c.owner)}</span>`,c.approver&&`<em>Approver:</em> <span>${esc(c.approver)}</span>`].filter(Boolean).join('<i class="sep">·</i>');
+    const row=i=>{const launch=i.event?(i.date?'◆ '+fd(i.date):'◆ TBC'):(i.lFrom?rng(i.lFrom,i.lTo):'TBC');
+      const prod=i.event?'<span class="mut">Event</span>':`${i.prod!=null?`<span class="mb"><i style="width:${i.prod}%"></i></span><b>${i.prod>=100?'Done':i.prod+'%'}</b>`:'<span class="mut">—</span>'}${i.pFrom?`<small>${rng(i.pFrom,i.pTo)}</small>`:''}`;
+      return `<div class="dt-r"><div class="dt-n"><span class="apd ${apCls(i)}"></span><div><b>${esc(i.name)}${clip(ix,evCount(i))}</b>${i.note?`<small>${esc(i.note)}</small>`:''}</div></div>
+        <div class="dt-c" data-h="Production">${prod}</div>
+        <div class="dt-c" data-h="Launch"><b class="${i.launched?'lok':''}">${i.launched?'✓ ':''}${launch}</b></div>
+        <div class="dt-c" data-h="Responsible">${i.owner?`<span class="av sm">${esc(initials(i.owner))}</span>${esc(i.owner)}`:'<span class="mut">—</span>'}</div>
+        <div class="dt-c" data-h="Date approval"><span class="st2 ${apCls(i)}">${apShort(i)}</span></div></div>`};
+    return `<div class="lc4 ${open?'open':''} ${c.status==='tbc'?'tent':''} ${FILTER!=='all'&&c.status!==FILTER?'hide':''}" style="${vars(c)}">
+      <div class="l4-h">
+        <div class="l4-n">${ix+1}</div>
+        <div class="l4-t"><b>${esc(c.name)}</b><span><i></i>${esc(stOf(c))}${nev?` · 📎 ${nev}`:''}</span></div>
+        <button class="l4-i noexport" onclick="openD(${ix})" title="Details & evidence">i</button>
+        <div class="l4-r" title="Production">${c.status==='tbc'&&!deliv(c).length?ringC(null,c.color):ringC(cp,c.color)}</div>
       </div>
-      <div class="lc3-b">
-        <div class="lc3-stats">
-          <div><small>LAUNCH</small><b>${ls?rng(ls[0],ls[1]):'Dates TBC'}</b></div>
-          <div><small>NEXT</small><b>${nxt?`${fd(nxt.d)}`:'—'}</b>${nxt?`<em>${esc(nxt.n)}</em>`:''}</div>
+      <div class="l4-main">
+        <div class="l4-s">
+          <div><small>LAUNCH</small><b>${ls?rng(ls[0],ls[1]):'Dates TBC'}</b><em>${ls?(c.status==='done'?'completed':DT(ls[0]).getFullYear()):'&nbsp;'}</em></div>
+          <div><small>NEXT</small><b>${nxt?fd(nxt.d):'—'}</b><em>${nxt?esc(nxt.n):'&nbsp;'}</em></div>
         </div>
-        ${items.length?`<div class="lc3-ap"><div class="apstack"><i class="ok" style="width:${okN/tot*100}%"></i><i class="pend" style="width:${pdN/tot*100}%"></i><i class="none" style="width:${otN/tot*100}%"></i></div>
-          <div class="aplg"><span><i class="ok"></i>${okN} approved</span><span><i class="pend"></i>${pdN} awaiting</span><span><i class="none"></i>${otN} not yet</span></div></div>`:''}
-        ${c.owner||c.approver?`<div class="lc3-own">${ownHTML(c)}</div>`:''}
-        ${items.length||(c.pending||[]).length?`<div class="lc3-list">${shown.map(row).join('')}
-          ${!showAll?`<button class="lmore2 noexport" onclick="LISTALL.add('${c.id}');renderList()">Show all ${items.length} deliverables ▾</button>`:''}
-          ${(c.pending||[]).map(p=>`<div class="tl-row"><span class="tl-dot none"></span><div class="tl-main"><div class="tl-top"><b>${esc(p)}</b><span class="tl-date">TBC</span></div><small>Dates to be confirmed</small></div></div>`).join('')}</div>
-        <button class="lc3-tg noexport" onclick="toggleListCard(this,'${c.id}')">${open?'Hide deliverables ▴':`View ${items.length+(c.pending||[]).length} deliverable${items.length+(c.pending||[]).length===1?'':'s'} ▾`}</button>`:''}
+        <div class="l4-ap"><small>DATE APPROVALS</small>
+          <div class="apstack">${items.length?`<i class="ok" style="width:${okN/tot*100}%"></i><i class="pend" style="width:${pdN/tot*100}%"></i><i class="none" style="width:${otN/tot*100}%"></i>`:''}</div>
+          <div class="aplg"><span><i class="ok"></i>${okN} approved</span><span><i class="pend"></i>${pdN} awaiting</span><span><i class="none"></i>${otN} not yet</span></div></div>
+        <div class="l4-o">${resp||'<span class="mut">Responsible not set</span>'}</div>
       </div>
+      ${open?`<div class="dtab"><div class="dt-h"><div>Deliverable</div><div>Production</div><div>Launch</div><div>Responsible</div><div>Date approval</div></div>
+        ${items.map(row).join('')}${pend.map(x=>`<div class="dt-r"><div class="dt-n"><span class="apd none"></span><div><b>${esc(x)}</b><small>Dates to be confirmed</small></div></div><div class="dt-c" data-h="Production"><span class="mut">—</span></div><div class="dt-c" data-h="Launch"><b>TBC</b></div><div class="dt-c" data-h="Responsible"><span class="mut">—</span></div><div class="dt-c" data-h="Date approval"><span class="st2 none">dates not approved yet</span></div></div>`).join('')}</div>`:''}
+      <button class="l4-tg noexport" ${nAll?`onclick="toggleListCard(this,'${c.id}')"`:'disabled'}>${!nAll?'No deliverables yet':open?'Hide deliverables ▴':`Deliverables (${nAll}) ▾`}</button>
     </div>`}).join('');
 }
 function toggleListCard(el,id){OPEN.has(id)?OPEN.delete(id):OPEN.add(id);renderList()}
