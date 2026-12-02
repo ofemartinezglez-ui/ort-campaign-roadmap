@@ -601,6 +601,52 @@ body.booting #page{visibility:hidden}
 .camp.tent .pbar>i{opacity:.55}
 .camp.tent .ev{background:#fff}
 
+
+/* ===== list view v3 (visual) ===== */
+.lc3{break-inside:avoid;display:inline-block;width:100%;margin-bottom:18px;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 14px 32px -18px rgba(10,42,94,.35),0 2px 6px rgba(10,42,94,.05);transition:transform .2s,box-shadow .2s}
+.lc3:hover{transform:translateY(-2px);box-shadow:0 20px 40px -18px rgba(10,42,94,.4)}
+.lc3.hide{display:none}
+.lc3-h{position:relative;display:flex;align-items:center;gap:12px;padding:16px 16px 15px;color:#fff;cursor:pointer;overflow:hidden;background:linear-gradient(120deg,var(--cd),var(--c) 70%,var(--c2))}
+.lc3-bg{position:absolute;right:-40px;top:-60px;width:170px;height:170px;border-radius:50%;border:24px solid rgba(255,255,255,.10)}
+.lc3-n{position:relative;width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px}
+.lc3-t{position:relative;flex:1;min-width:0}
+.lc3-t b{display:block;font-size:15.5px;font-weight:800;letter-spacing:.2px;line-height:1.2}
+.lc3-t span{font-size:10.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;opacity:.85}
+.lc3-r{position:relative;flex:0 0 auto}
+.lc3.tent .lc3-t,.lc3.tent .lc3-n{text-shadow:0 1px 3px rgba(0,0,0,.45)}
+.lc3.tent .lc3-h{background:repeating-linear-gradient(135deg,var(--cm) 0 10px,var(--c) 10px 20px)}
+.lc3-b{padding:14px 16px 6px}
+.lc3-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lc3-stats>div{background:var(--cl);border-radius:14px;padding:9px 12px;min-width:0}
+.lc3-stats small{display:block;font-size:9.5px;font-weight:800;letter-spacing:1.3px;color:var(--cd);opacity:.75}
+.lc3-stats b{font-size:15px;color:var(--cd)}
+.lc3-stats em{display:block;font-style:normal;font-size:11px;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lc3-ap{margin-top:12px}
+.apstack{display:flex;height:8px;border-radius:6px;overflow:hidden;background:#EEF1F5;gap:2px}
+.apstack i{display:block;height:100%}
+.apstack .ok,.aplg .ok{background:#2E9E6B}.apstack .pend,.aplg .pend{background:#D9A520}.apstack .none,.aplg .none{background:#CBD5E1}
+.aplg{display:flex;gap:12px;margin-top:6px;font-size:11px;font-weight:700;color:#475569;flex-wrap:wrap}
+.aplg span{display:flex;align-items:center;gap:5px}.aplg i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.lc3-own{margin-top:12px;padding-top:10px;border-top:1px solid #EEF2F7}.lc3-own .own{padding:0}
+.lc3-list{display:none;margin-top:12px;border-top:1px solid #EEF2F7;padding-top:6px}
+.lc3.open .lc3-list{display:block}
+.tl-row{display:flex;gap:12px;position:relative;padding:9px 0}
+.tl-row:not(:last-child):before{content:"";position:absolute;left:8px;top:28px;bottom:-9px;width:2px;background:#EEF2F7}
+.tl-dot{flex:0 0 18px;height:18px;border-radius:50%;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;box-shadow:0 0 0 3px #fff;position:relative;z-index:1}
+.tl-dot.ok{background:#2E9E6B}.tl-dot.pend{background:#D9A520}.tl-dot.tosend{background:#E07B12}.tl-dot.chg{background:#6B5BC2}.tl-dot.none{background:#CBD5E1}
+.tl-main{flex:1;min-width:0}
+.tl-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.tl-top b{font-size:13px;line-height:1.3}
+.tl-date{flex:0 0 auto;font-size:11.5px;font-weight:800;color:var(--cd);background:var(--cl);padding:2px 9px;border-radius:10px;white-space:nowrap}
+.tl-date.done{background:#DDF1EA;color:#1D6B52}
+.tl-main small{display:block;font-size:11px;color:var(--grey)}
+.tl-main .lm{margin-top:4px}
+.lc3-tg{display:block;width:calc(100% + 32px);margin:12px -16px 0;border:none;border-top:1px solid #EEF2F7;background:#FAFBFD;color:var(--cd);font-weight:800;font-size:12.5px;padding:11px;cursor:pointer;font-family:inherit}
+.lc3-tg:hover{background:var(--cl)}
+.lc3-ib{position:relative;flex:0 0 30px;width:30px;height:30px;border-radius:50%;border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);color:#fff;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.lc3-ib:hover{background:rgba(255,255,255,.3)}
+body.editmode #tlBtn{display:none}
+.btn.tlb{background:#0A2A5E;color:#fff;border-color:#0A2A5E}
 /* ===== list view v2 ===== */
 body.vlist .listv{display:block;columns:3 380px;column-gap:16px}
 .listv .lc{break-inside:avoid;margin-bottom:16px;display:inline-block;width:100%}
@@ -674,6 +720,7 @@ body:not(.editmode) .apq{display:none}
       <button class="btn" onclick="exportPNG()">🖼 Image</button>
       <button class="btn" onclick="exportPDF()">⬇ PDF</button>
       <button class="btn" onclick="exportPPT()">📊 Evidence pack (PPT)</button>
+      <button class="btn tlb" id="tlBtn" onclick="openSendTL()" title="Send a summary to the team leader">📤 Send to TL</button>
       <button class="btn edit" id="editBtn" onclick="toggleEdit()">✎ Edit</button>
     </div>
   </div>
@@ -3706,32 +3753,46 @@ function barHTML(c,a,b,k,o={}){
 let LISTALL=new Set();
 const apCls=i=>i.launched||i.approval==='approved'?'ok':i.approval==='pending'?'pend':i.approval==='tosend'?'tosend':i.approval==='changes'?'chg':'none';
 const apShort=i=>i.launched?'launched':i.approval==='approved'?'dates approved':i.approval==='pending'?'awaiting approval':i.approval==='tosend'?'needs approval':i.approval==='changes'?'changes requested':'not approved yet';
+function miniRing(p,size=46){const R=size/2-5,C=2*Math.PI*R,v=p==null?0:p;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle cx="${size/2}" cy="${size/2}" r="${R}" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="5"/><circle cx="${size/2}" cy="${size/2}" r="${R}" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-v/100)}" transform="rotate(-90 ${size/2} ${size/2})"/><text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-size="11.5" font-weight="800" fill="#fff">${p==null?'—':p+'%'}</text></svg>`}
 function renderList(){
   const C=DATA.campaigns;
   document.getElementById('listv').innerHTML=C.map((c,ix)=>{
-    const cp=campProd(c),items=c.items||[],ps=span(c,'p'),ls=span(c,'l');
+    const cp=campProd(c),items=c.items||[],ls=span(c,'l');
     const nev=evCount(c)+items.reduce((a,i)=>a+evCount(i),0);
     const nxt=items.map(i=>({n:i.name,d:i.event?i.date:i.lFrom,l:i.launched})).filter(i=>i.d&&!i.l&&i.d>=TODAY).sort((a,b)=>a.d<b.d?-1:1)[0];
-    const okN=items.filter(i=>i.launched||i.approval==='approved').length,pdN=items.filter(i=>i.approval==='pending').length,otN=items.length-okN-pdN;
+    const okN=items.filter(i=>i.launched||i.approval==='approved').length,pdN=items.filter(i=>i.approval==='pending').length,otN=items.length-okN-pdN,tot=Math.max(1,items.length);
     const showAll=LISTALL.has(c.id)||items.length<=5,shown=showAll?items:items.slice(0,4);
-    const row=i=>{const when=i.event?(i.date?'◆ '+fd(i.date):'◆ TBC'):(i.launched?'✓ ':'')+(i.lFrom?rng(i.lFrom,i.lTo):'TBC');
+    const open=OPEN&&OPEN.has(c.id);
+    const row=i=>{const when=i.event?(i.date?fd(i.date):'TBC'):(i.lFrom?rng(i.lFrom,i.lTo):'TBC');
       const meta=[];
-      if(!i.event){if(i.prod!=null)meta.push(`<span class="mb"><i style="width:${i.prod}%"></i></span>${i.prod>=100?'produced':i.prod+'%'}`);if(i.pFrom)meta.push('prod. '+rng(i.pFrom,i.pTo))}
+      if(!i.event&&i.prod!=null)meta.push(`<span class="mb"><i style="width:${i.prod}%"></i></span>${i.prod>=100?'produced':i.prod+'%'}`);
+      if(!i.event&&i.pFrom)meta.push('prod. '+rng(i.pFrom,i.pTo));
       if(i.owner)meta.push(`<span class="av sm">${esc(initials(i.owner))}</span>${esc(i.owner)}`);
-      meta.push(`<span class="st2 ${apCls(i)}">${apShort(i)}</span>`);
-      return `<div class="li2"><span class="apd ${apCls(i)}" title="${apShort(i)}"></span><div class="lt"><b>${esc(i.name)}${clip(ix,evCount(i))}</b>${i.note?`<small>${esc(i.note)}</small>`:''}</div><div class="ld2">${when}</div><div class="lm">${meta.join('<em>·</em>')}</div></div>`};
-    return `<div class="lc ${OPEN&&OPEN.has(c.id)?'open':''} ${c.status==='tbc'?'tent':''} ${FILTER!=='all'&&c.status!==FILTER?'hide':''}" style="${vars(c)}">
-      <div class="lch" onclick="toggleListCard(this,'${c.id}')"><div class="num">${ix+1}</div><div class="lct"><b>${esc(c.name)}${clip(ix,nev)}</b><span class="st"><i></i>${esc(stOf(c))}</span></div><button class="spot noexport" onclick="event.stopPropagation();openD(${ix})">i</button></div>
-      <div class="lsum">
-        <div><small>LAUNCH</small><b>${ls?rng(ls[0],ls[1]):'Dates TBC'}</b></div>
-        <div><small>PRODUCTION</small>${c.status==="tbc"&&!deliv(c).length?'<b>—</b>':`<span class="mbig"><i style="width:${cp||0}%"></i></span><b class="pp">${cp==null?'—':cp+'%'}</b>`}</div>
-        ${items.length?`<div class="w2 apbar"><small>DATE APPROVALS</small><span class="st2 ok">✓ ${okN}</span><span class="st2 pend">⏳ ${pdN}</span><span class="st2 none">⚠ ${otN}</span>${nxt?`<span class="nx">Next: <b>${esc(nxt.n)} · ${fd(nxt.d)}</b></span>`:''}</div>`:''}
-        ${c.owner||c.approver?`<div class="w2 own2">${ownHTML(c)}</div>`:''}
+      return `<div class="tl-row"><span class="tl-dot ${apCls(i)}">${i.event?'◆':''}</span>
+        <div class="tl-main"><div class="tl-top"><b>${esc(i.name)}${clip(ix,evCount(i))}</b><span class="tl-date ${i.launched?'done':''}">${i.launched?'✓ ':''}${when}</span></div>
+        ${i.note?`<small>${esc(i.note)}</small>`:''}<div class="lm">${meta.join('<em>·</em>')}${meta.length?'<em>·</em>':''}<span class="st2 ${apCls(i)}">${apShort(i)}</span></div></div></div>`};
+    return `<div class="lc3 ${open?'open':''} ${c.status==='tbc'?'tent':''} ${FILTER!=='all'&&c.status!==FILTER?'hide':''}" style="${vars(c)}">
+      <div class="lc3-h" onclick="toggleListCard(this,'${c.id}')">
+        <span class="lc3-bg"></span>
+        <div class="lc3-n">${ix+1}</div>
+        <div class="lc3-t"><b>${esc(c.name)}</b><span>${esc(stOf(c))}${nev?` · 📎 ${nev}`:''}</span></div>
+        <button class="lc3-ib noexport" onclick="event.stopPropagation();openD(${ix})" title="Details & evidence">ⓘ</button>
+        <div class="lc3-r">${c.status==='tbc'&&!deliv(c).length?'':miniRing(cp)}</div>
       </div>
-      ${items.length||(c.pending||[]).length?`<div class="lcd">${shown.map(row).join('')}
-        ${!showAll?`<button class="lmore2 noexport" onclick="LISTALL.add('${c.id}');renderList()">Show all ${items.length} deliverables ▾</button>`:''}
-        ${(c.pending||[]).map(p=>`<div class="li2"><span class="apd none"></span><div class="lt"><b>${esc(p)}</b><small>Dates to be confirmed</small></div><div class="ld2">TBC</div></div>`).join('')}</div>
-      <button class="lmore noexport" onclick="toggleListCard(this,'${c.id}')">${OPEN&&OPEN.has(c.id)?'Hide deliverables ▴':`Deliverables (${items.length+(c.pending||[]).length}) ▾`}</button>`:''}
+      <div class="lc3-b">
+        <div class="lc3-stats">
+          <div><small>LAUNCH</small><b>${ls?rng(ls[0],ls[1]):'Dates TBC'}</b></div>
+          <div><small>NEXT</small><b>${nxt?`${fd(nxt.d)}`:'—'}</b>${nxt?`<em>${esc(nxt.n)}</em>`:''}</div>
+        </div>
+        ${items.length?`<div class="lc3-ap"><div class="apstack"><i class="ok" style="width:${okN/tot*100}%"></i><i class="pend" style="width:${pdN/tot*100}%"></i><i class="none" style="width:${otN/tot*100}%"></i></div>
+          <div class="aplg"><span><i class="ok"></i>${okN} approved</span><span><i class="pend"></i>${pdN} awaiting</span><span><i class="none"></i>${otN} not yet</span></div></div>`:''}
+        ${c.owner||c.approver?`<div class="lc3-own">${ownHTML(c)}</div>`:''}
+        ${items.length||(c.pending||[]).length?`<div class="lc3-list">${shown.map(row).join('')}
+          ${!showAll?`<button class="lmore2 noexport" onclick="LISTALL.add('${c.id}');renderList()">Show all ${items.length} deliverables ▾</button>`:''}
+          ${(c.pending||[]).map(p=>`<div class="tl-row"><span class="tl-dot none"></span><div class="tl-main"><div class="tl-top"><b>${esc(p)}</b><span class="tl-date">TBC</span></div><small>Dates to be confirmed</small></div></div>`).join('')}</div>
+        <button class="lc3-tg noexport" onclick="toggleListCard(this,'${c.id}')">${open?'Hide deliverables ▴':`View ${items.length+(c.pending||[]).length} deliverable${items.length+(c.pending||[]).length===1?'':'s'} ▾`}</button>`:''}
+      </div>
     </div>`}).join('');
 }
 function toggleListCard(el,id){OPEN.has(id)?OPEN.delete(id):OPEN.add(id);renderList()}
@@ -4035,8 +4096,8 @@ function openSendTL(){
     const send=kind=>{const txt=F.querySelector('textarea').value,mark=F.querySelector('input[type=checkbox]').checked;
       if(kind==='wa')setTimeout(()=>waSend(p.phone,txt,to),50);
       else{const a=document.createElement('a');a.href=`mailto:${encodeURIComponent(p.email||'')}?subject=${encodeURIComponent(scope==='pending'?'Awareness campaigns – dates pending your approval':'Awareness campaigns – status summary & dates for approval')}&body=${encodeURIComponent(txt.replace(/\*/g,''))}`;a.click()}
-      if(mark){pushUndo();let k=0;tlItems(scope).forEach(({c,rows})=>rows.forEach(({it})=>{if(it.approval!=='approved'&&!it.launched){it.approval='pending';it.requestedOn=TODAY;if(!it.approver)it.approver=to;k++}}));changed();
-        toast(`${kind==='wa'?'WhatsApp':'Email'} opened for ${to} – ${k} item(s) marked “Dates awaiting approval”`,null,null,6000)}
+      if(mark){pushUndo();let k=0;tlItems(scope).forEach(({c,rows})=>rows.forEach(({it})=>{if(it.approval!=='approved'&&!it.launched){it.approval='pending';it.requestedOn=TODAY;if(!it.approver)it.approver=to;k++}}));changed();if(!EDIT&&ONLINE&&k)saveAll();
+        toast(`${kind==='wa'?'WhatsApp':'Email'} opened for ${to} – ${k} item(s) marked “Dates awaiting approval”`+(!EDIT&&!ONLINE&&k?' (click ✎ Edit → Save to keep it)':''),null,null,6000)}
       M.classList.remove('on')};
     F.querySelector('.wa').onclick=()=>send('wa');F.querySelector('.em').onclick=()=>send('em');
   };
