@@ -582,6 +582,11 @@ body.booting #page{visibility:hidden}
 .mbtn button{letter-spacing:0;text-transform:none;border-radius:22px;padding:11px 18px;font-weight:800;font-size:13.5px;font-family:inherit;cursor:pointer;border:1.5px solid #CBD5E1;background:#fff;color:#0A2A5E}
 .mbtn .mo{background:linear-gradient(120deg,#0A2A5E,#0B5CAD);border-color:#0A2A5E;color:#fff}
 .mbtn .mo:disabled{opacity:.6}
+/* tentative dates (campaign status = Dates TBC) */
+.camp.tent .lbar{background:repeating-linear-gradient(135deg,var(--cl) 0 8px,#fff 8px 16px)!important;border:2px dashed var(--cm);color:var(--cd);box-shadow:none}
+.camp.tent .pbar{background:repeating-linear-gradient(135deg,#F3E9CC 0 6px,#fff 6px 12px);border:1.5px dashed #D9B24A}
+.camp.tent .pbar>i{opacity:.55}
+.camp.tent .ev{background:#fff}
 body:not(.editmode) .pbar.sum,body:not(.editmode) .lbar.sum{cursor:default!important}
 body.editmode .lbar.sum{cursor:grab}
 body.editmode .main .pbar.sum{cursor:grab}
@@ -1287,7 +1292,7 @@ function renderChart(){
       if(ls) tr+=barHTML(c,ls[0],ls[1],'l',{sum:true,launched:allL,label:allL?'✓ Launched':'Launch',ci});
       items.filter(i=>i.event&&i.date).forEach(i=>tr+=`<div class="ev" style="left:${X(i.date)+50/T.n}%;top:6px;width:11px;height:11px;margin-left:-5px;border-width:2px" data-tipx="${esc(i.name+' · '+fdy(i.date))}"></div>`);
     }
-    h+=`<div class="camp ${OPEN.has(c.id)?'open':''} ${FILTER!=='all'&&c.status!==FILTER?'hide':''}" data-ci="${ci}" style="${vars(c)};--d:${ci*.1}s">
+    h+=`<div class="camp ${c.status==='tbc'?'tent':''} ${OPEN.has(c.id)?'open':''} ${FILTER!=='all'&&c.status!==FILTER?'hide':''}" data-ci="${ci}" style="${vars(c)};--d:${ci*.1}s">
       <div class="trow main" onclick="rowClick(event,${ci})">
         <div class="name"><div class="num">${ci+1}</div><div><div class="title">${esc(c.name)}${clip(ci,nev)}</div><span class="st"><i></i>${esc(stOf(c))}</span></div>
           <div class="ctl noexport"><div class="chev">▶</div><button class="spot apq" title="Request date approval for the whole campaign" onclick="event.stopPropagation();openCamp(${ci},true)">📨</button><button class="spot" title="Campaign details" onclick="event.stopPropagation();openD(${ci})">i</button></div></div>
@@ -1331,7 +1336,8 @@ function barHTML(c,a,b,k,o={}){
   b=b||a;
   const left=X(a),w=Wd(a,b),px=w/100*PXD*T.n;
   const dates=rng(a,b);
-  const base=k==='p'?'Prod':o.label||'Launch';
+  const tent=c.status==='tbc';
+  const base=(tent?'TBC · ':'')+(k==='p'?'Prod':o.label||'Launch');
   const full=`${base} · ${dates}`,cw=k==='p'?5.6:6.6;
   let inner='',out='';
   if(full.length*cw<px-16)inner=`<span class="tx">${esc(full)}</span>`;
@@ -1339,7 +1345,7 @@ function barHTML(c,a,b,k,o={}){
   else out=`<span class="out">${esc(full)}</span>`;
   const cls=k==='p'?`pbar ${o.prod>=100?'full':''}`:`lbar ${o.launched?'launched':''}`;
   const fill=k==='p'?`<i style="width:${o.prod==null?0:o.prod}%"></i>`:'';
-  const tipx=`${k==='p'?'Production':'Launch'}: ${rngY(a,b)} (${nDays(a,b)} days)${k==='p'&&o.prod!=null?' · '+o.prod+'% done':''}`;
+  const tipx=`${tent?'Tentative – dates to be confirmed · ':''}${k==='p'?'Production':'Launch'}: ${rngY(a,b)} (${nDays(a,b)} days)${k==='p'&&o.prod!=null?' · '+o.prod+'% done':''}`;
   const data=o.sum?`data-ci="${o.ci}" data-sum="${k}"`:`data-ci="${o.ci}" data-ii="${o.ii}" data-k="${k}"`;
   return `<div class="${cls} ${o.sum?'sum':''}" style="left:${left}%;width:${w}%" ${data} data-tipx="${esc(tipx)}">${fill}${inner}${out}${o.sum?'':'<span class="hdl l"></span><span class="hdl r"></span>'}</div>`;
 }
@@ -1592,6 +1598,9 @@ function sendAp(kind,ci,ii){
 function setAp(ci,ii,s){pushUndo();const c=DATA.campaigns[ci],list=ii<0?[c,...(c.items||[])]:[c.items[ii]];
   list.forEach(o=>{o.approval=s;if(s==='approved')o.approvedOn=TODAY;else delete o.approvedOn});changed({panel:1})}
 let APALL=false;try{APALL=localStorage.getItem('ortApAll')==='1'}catch(e){}
+function setApDate(ci,ii,f,val){pushUndo();const c=DATA.campaigns[ci],o=tgt(ci,ii);
+  const list=ii<0&&APALL?[c,...(c.items||[]).filter(i=>i.approval===o.approval)]:[o];
+  list.forEach(x=>{if(val)x[f]=val;else delete x[f]});changed();if(ii<0&&APALL&&list.length>1)toast(`Date applied to the campaign and ${list.length-1} deliverable(s)`)}
 function setApAll(v){APALL=v;try{localStorage.setItem('ortApAll',v?'1':'0')}catch(e){}}
 function setApOne(ci,ii,v){pushUndo();
   const c=DATA.campaigns[ci],list=ii<0&&APALL?[c,...(c.items||[])]:[tgt(ci,ii)];
@@ -1602,8 +1611,8 @@ function apSection(ci,ii){const o=tgt(ci,ii),c=DATA.campaigns[ci];const m=apMess
     <div class="apnow">${apvHTML(o)||'<span class="hint2">No approver yet – choose one above.</span>'}${o.requestedOn&&o.approval==='pending'?`<span class="hint2">requested ${fdy(o.requestedOn)}</span>`:''}</div>
     ${ii<0?`<label class="chk" style="background:#F2F7FD;border-radius:10px;padding:8px 10px"><input type="checkbox" ${APALL?'checked':''} onchange="setApAll(this.checked)"> Apply this status to <b>&nbsp;all deliverables&nbsp;</b> of the campaign</label>`:''}
     <label>Status <span style="font-weight:600;text-transform:none;letter-spacing:0">${ii<0?'(campaign – ticks the box above to copy it to every deliverable)':'(change it here if it was set by mistake)'}</span><select onchange="setApOne(${ci},${ii},this.value)">${[['','— Not requested yet'],['tosend','⚠ Dates need approval'],['pending','⏳ Dates awaiting approval'],['approved','✓ Dates approved'],['changes','✎ Date changes requested']].map(([v,t])=>`<option value="${v}" ${v===(o.approval||'')?'selected':''}>${t}</option>`).join('')}</select></label>
-    ${o.approval==='approved'?`<label>Approved on<input type="date" value="${o.approvedOn||''}" onchange="pushUndo();tgt(${ci},${ii}).approvedOn=this.value;changed()"></label>`:''}
-    ${o.approval==='pending'?`<label>Requested on<input type="date" value="${o.requestedOn||''}" onchange="pushUndo();tgt(${ci},${ii}).requestedOn=this.value;changed()"></label>`:''}
+    ${o.approval==='approved'?`<label>Approved on<input type="date" value="${o.approvedOn||''}" onchange="setApDate(${ci},${ii},'approvedOn',this.value)"></label>`:''}
+    ${o.approval==='pending'?`<label>Requested on<input type="date" value="${o.requestedOn||''}" onchange="setApDate(${ci},${ii},'requestedOn',this.value)"></label>`:''}
     <div class="apbtns"><button class="wa" onclick="sendAp('wa',${ci},${ii})" ${m.to?'':'disabled'}>WhatsApp</button><button class="em" onclick="sendAp('em',${ci},${ii})" ${m.to?'':'disabled'}>Email</button>
       <button onclick="setAp(${ci},${ii},'approved')">✓ Approved${ii<0?' (all)':''}</button><button onclick="setAp(${ci},${ii},'changes')">✎ Changes</button></div>
     <div class="hint2">${m.to?`Sends to <b>${esc(m.to)}</b>${p.phone?' · WhatsApp '+esc(p.phone):' · no WhatsApp number saved'}${p.email?' · '+esc(p.email):' · no email saved'}. The message already includes the production and launch dates${ii<0?' of every deliverable':''}.`:'Choose an approver (or responsible) to enable the buttons.'}</div>
