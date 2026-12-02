@@ -582,7 +582,9 @@ body.booting #page{visibility:hidden}
 .mbtn button{letter-spacing:0;text-transform:none;border-radius:22px;padding:11px 18px;font-weight:800;font-size:13.5px;font-family:inherit;cursor:pointer;border:1.5px solid #CBD5E1;background:#fff;color:#0A2A5E}
 .mbtn .mo{background:linear-gradient(120deg,#0A2A5E,#0B5CAD);border-color:#0A2A5E;color:#fff}
 .mbtn .mo:disabled{opacity:.6}
-.pbar.sum,.lbar.sum{cursor:default!important;outline:none!important}
+body:not(.editmode) .pbar.sum,body:not(.editmode) .lbar.sum{cursor:default!important}
+body.editmode .lbar.sum{cursor:grab}
+body.editmode .main .pbar.sum{cursor:grab}
 body:not(.editmode) .apq{display:none}
 .apq{font-size:11px!important}
 </style>
@@ -1281,8 +1283,8 @@ function renderChart(){
     let tr='';
     if(!ps&&!ls) tr=`<div class="tbcbar">${c.status==='tbc'?'DATES TO BE CONFIRMED':'NO DATES YET'}</div>`;
     else{
-      if(ps) tr+=barHTML(c,ps[0],ps[1],'p',{sum:true,prod:cp});
-      if(ls) tr+=barHTML(c,ls[0],ls[1],'l',{sum:true,launched:allL,label:allL?'✓ Launched':'Launch'});
+      if(ps) tr+=barHTML(c,ps[0],ps[1],'p',{sum:true,prod:cp,ci});
+      if(ls) tr+=barHTML(c,ls[0],ls[1],'l',{sum:true,launched:allL,label:allL?'✓ Launched':'Launch',ci});
       items.filter(i=>i.event&&i.date).forEach(i=>tr+=`<div class="ev" style="left:${X(i.date)+50/T.n}%;top:6px;width:11px;height:11px;margin-left:-5px;border-width:2px" data-tipx="${esc(i.name+' · '+fdy(i.date))}"></div>`);
     }
     h+=`<div class="camp ${OPEN.has(c.id)?'open':''} ${FILTER!=='all'&&c.status!==FILTER?'hide':''}" data-ci="${ci}" style="${vars(c)};--d:${ci*.1}s">
@@ -1338,7 +1340,7 @@ function barHTML(c,a,b,k,o={}){
   const cls=k==='p'?`pbar ${o.prod>=100?'full':''}`:`lbar ${o.launched?'launched':''}`;
   const fill=k==='p'?`<i style="width:${o.prod==null?0:o.prod}%"></i>`:'';
   const tipx=`${k==='p'?'Production':'Launch'}: ${rngY(a,b)} (${nDays(a,b)} days)${k==='p'&&o.prod!=null?' · '+o.prod+'% done':''}`;
-  const data=o.sum?'':`data-ci="${o.ci}" data-ii="${o.ii}" data-k="${k}"`;
+  const data=o.sum?`data-ci="${o.ci}" data-sum="${k}"`:`data-ci="${o.ci}" data-ii="${o.ii}" data-k="${k}"`;
   return `<div class="${cls} ${o.sum?'sum':''}" style="left:${left}%;width:${w}%" ${data} data-tipx="${esc(tipx)}">${fill}${inner}${out}${o.sum?'':'<span class="hdl l"></span><span class="hdl r"></span>'}</div>`;
 }
 
@@ -1368,7 +1370,7 @@ function renderList(){
 
 /* ---------- interactions ---------- */
 function rowClick(e,ci){
-  const c=DATA.campaigns[ci];
+  const c=DATA.campaigns[ci];if(chart._skipClick){chart._skipClick=false;return}
   if(EDIT&&e.target.closest('.name')&&!e.target.closest('.ctl')){openCamp(ci);return}
   if(e.target.closest('.lbar,.pbar,.ev')&&!EDIT){openD(ci);return}
   const el=e.currentTarget.parentElement;el.classList.toggle('open');el.classList.contains('open')?OPEN.add(c.id):OPEN.delete(c.id);
@@ -1401,6 +1403,11 @@ const gtip=document.getElementById('gtip');
 function dayAt(track,clientX){const r=track.getBoundingClientRect();const i=Math.max(0,Math.min(T.n-1,Math.floor((clientX-r.left)/r.width*T.n)));return addD(T.s,i)}
 chart.addEventListener('pointerdown',e=>{
   if(!EDIT||e.button>0)return;
+  const sb=e.target.closest('[data-sum]');
+  if(sb){const ci=+sb.dataset.ci,k=sb.dataset.sum,c=DATA.campaigns[ci];e.preventDefault();
+    const orig=(c.items||[]).map(i=>({f:i[k+'From'],t:i[k+'To'],d:i.date}));
+    DRG={sum:true,ci,k,x0:e.clientX,moved:false,pre:JSON.stringify(DATA),el:sb,orig,sl:sb.style.left};
+    try{chart.setPointerCapture(e.pointerId)}catch(_){};sb.classList.add('drag');return;}
   const bar=e.target.closest('.pbar[data-k],.lbar[data-k],.ev[data-k]');
   const track=e.target.closest('.track.item');
   let ci,ii,k,mode,f0,t0;
@@ -1424,6 +1431,13 @@ chart.addEventListener('pointermove',e=>{
   if(!DRG)return;
   const dx=e.clientX-DRG.x0;if(Math.abs(dx)>3)DRG.moved=true;
   const dd=Math.round(dx/PXD);
+  if(DRG.sum){const c=DATA.campaigns[DRG.ci],k=DRG.k;
+    (c.items||[]).forEach((i,ii)=>{const o=DRG.orig[ii];
+      if(i.event){if(k==='l'&&o.d){i.date=addD(o.d,dd);const el=chart.querySelector(`.ev[data-ci="${DRG.ci}"][data-ii="${ii}"]`);if(el){el.style.left=(X(i.date)+50/T.n)+'%';const l=el.nextElementSibling;if(l&&l.classList.contains('evl'))l.style.left=el.style.left}}}
+      else if(o.f){i[k+'From']=addD(o.f,dd);i[k+'To']=addD(o.t||o.f,dd);const el=chart.querySelector(`.track[data-ci="${DRG.ci}"][data-ii="${ii}"] [data-k="${k}"]`);if(el)el.style.left=X(i[k+'From'])+'%'}});
+    const sp=span(c,k);if(sp){DRG.el.style.left=X(sp[0])+'%'}
+    gtip.innerHTML=`<b>${esc(c.name)}</b> · all ${k==='p'?'production':'launch'} dates ${dd>=0?'+':''}${dd} days${sp?' · '+rngY(sp[0],sp[1]):''}`;gtip.style.display='block';gtip.style.left=Math.min(e.clientX+14,innerWidth-320)+'px';gtip.style.top=(e.clientY-44)+'px';
+    return;}
   const it=DATA.campaigns[DRG.ci].items[DRG.ii];
   let f=DRG.f0,t=DRG.t0;
   if(DRG.mode==='M'){f=addD(f,dd);t=addD(t,dd)}
@@ -1439,6 +1453,12 @@ function showG(e){const it=DATA.campaigns[DRG.ci].items[DRG.ii];
 function endDrag(){
   if(!DRG)return;const d=DRG;DRG=null;gtip.style.display='none';
   if(d.el)d.el.classList.remove('drag');
+  if(d.sum){if(!d.moved||JSON.stringify(DATA)===d.pre){if(d.moved)render();return}
+    UNDO.push(d.pre);if(UNDO.length>60)UNDO.shift();
+    const c=DATA.campaigns[d.ci];let n=0;
+    if(d.k==='l')[c,...(c.items||[])].forEach(o=>{if(['approved','pending'].includes(o.approval)){o.approval='tosend';n++}});
+    changed();d.moved&&(chart._skipClick=true);
+    toast(`${c.name}: all ${d.k==='p'?'production':'launch'} dates moved${n?' – dates need approval again':''}`,n?'Request now':null,n?()=>openCamp(d.ci,true):null,6000);return}
   if(!d.moved){openItem(d.ci,d.ii);return}
   const it=DATA.campaigns[d.ci].items[d.ii];
   if(JSON.stringify(DATA)===d.pre)return;
@@ -1571,11 +1591,17 @@ function sendAp(kind,ci,ii){
 }
 function setAp(ci,ii,s){pushUndo();const c=DATA.campaigns[ci],list=ii<0?[c,...(c.items||[])]:[c.items[ii]];
   list.forEach(o=>{o.approval=s;if(s==='approved')o.approvedOn=TODAY;else delete o.approvedOn});changed({panel:1})}
-function setApOne(ci,ii,v){pushUndo();const o=tgt(ci,ii);if(!v){delete o.approval;delete o.approvedOn;delete o.requestedOn}else{o.approval=v;if(v==='approved')o.approvedOn=o.approvedOn||TODAY;else delete o.approvedOn;if(v==='pending')o.requestedOn=o.requestedOn||TODAY}changed({panel:1})}
+let APALL=false;try{APALL=localStorage.getItem('ortApAll')==='1'}catch(e){}
+function setApAll(v){APALL=v;try{localStorage.setItem('ortApAll',v?'1':'0')}catch(e){}}
+function setApOne(ci,ii,v){pushUndo();
+  const c=DATA.campaigns[ci],list=ii<0&&APALL?[c,...(c.items||[])]:[tgt(ci,ii)];
+  list.forEach(o=>{if(!v){delete o.approval;delete o.approvedOn;delete o.requestedOn}else{o.approval=v;if(v==='approved')o.approvedOn=o.approvedOn||TODAY;else delete o.approvedOn;if(v==='pending')o.requestedOn=o.requestedOn||TODAY;else delete o.requestedOn}});
+  changed({panel:1});if(ii<0&&APALL)toast(`Applied to the campaign and its ${(c.items||[]).length} deliverables`)}
 function apSection(ci,ii){const o=tgt(ci,ii),c=DATA.campaigns[ci];const m=apMessage(ci,ii),p=person(m.to);
   return `<div class="sec"><h4>📨 DATE APPROVAL</h4><div class="apbox">
     <div class="apnow">${apvHTML(o)||'<span class="hint2">No approver yet – choose one above.</span>'}${o.requestedOn&&o.approval==='pending'?`<span class="hint2">requested ${fdy(o.requestedOn)}</span>`:''}</div>
-    <label>Status <span style="font-weight:600;text-transform:none;letter-spacing:0">(change it here if it was set by mistake)</span><select onchange="setApOne(${ci},${ii},this.value)">${[['','— Not requested yet'],['tosend','⚠ Dates need approval'],['pending','⏳ Dates awaiting approval'],['approved','✓ Dates approved'],['changes','✎ Date changes requested']].map(([v,t])=>`<option value="${v}" ${v===(o.approval||'')?'selected':''}>${t}</option>`).join('')}</select></label>
+    ${ii<0?`<label class="chk" style="background:#F2F7FD;border-radius:10px;padding:8px 10px"><input type="checkbox" ${APALL?'checked':''} onchange="setApAll(this.checked)"> Apply this status to <b>&nbsp;all deliverables&nbsp;</b> of the campaign</label>`:''}
+    <label>Status <span style="font-weight:600;text-transform:none;letter-spacing:0">${ii<0?'(campaign – ticks the box above to copy it to every deliverable)':'(change it here if it was set by mistake)'}</span><select onchange="setApOne(${ci},${ii},this.value)">${[['','— Not requested yet'],['tosend','⚠ Dates need approval'],['pending','⏳ Dates awaiting approval'],['approved','✓ Dates approved'],['changes','✎ Date changes requested']].map(([v,t])=>`<option value="${v}" ${v===(o.approval||'')?'selected':''}>${t}</option>`).join('')}</select></label>
     ${o.approval==='approved'?`<label>Approved on<input type="date" value="${o.approvedOn||''}" onchange="pushUndo();tgt(${ci},${ii}).approvedOn=this.value;changed()"></label>`:''}
     ${o.approval==='pending'?`<label>Requested on<input type="date" value="${o.requestedOn||''}" onchange="pushUndo();tgt(${ci},${ii}).requestedOn=this.value;changed()"></label>`:''}
     <div class="apbtns"><button class="wa" onclick="sendAp('wa',${ci},${ii})" ${m.to?'':'disabled'}>WhatsApp</button><button class="em" onclick="sendAp('em',${ci},${ii})" ${m.to?'':'disabled'}>Email</button>
