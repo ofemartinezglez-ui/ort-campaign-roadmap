@@ -1192,6 +1192,7 @@ function computeScale(){
   const push=d=>{if(!d)return;if(d<a)a=d;if(d>b)b=d};
   DATA.campaigns.forEach(c=>(c.items||[]).forEach(i=>{push(i.pFrom);push(i.pTo);push(i.lFrom);push(i.lTo);push(i.date)}));
   const s=DT(a);s.setDate(1);const e=DT(b);e.setMonth(e.getMonth()+1,0);
+  if(EDIT){s.setMonth(s.getMonth()-1);e.setMonth(e.getMonth()+2,0);} // extra month each side to drag into while editing
   T={s:ISO(s),e:ISO(e),n:dDiff(ISO(s),ISO(e))+1};
 }
 const X=d=>dDiff(T.s,d)/T.n*100;
