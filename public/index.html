@@ -1578,7 +1578,7 @@ async function attachFile(ci,ii,file){
   if(ONLINE){const blob=dataToBlob(data);
     if(blob.size>4e6){alert(`This file is ${(blob.size/1e6).toFixed(1)} MB. Online uploads are limited to 4 MB – please add it as a SharePoint/OneDrive link instead.`);return}
     if(!(await ensurePin()))return;busy(true);
-    try{const r=await fetch('/api/file',{method:'POST',headers:{'content-type':mime,'x-edit-pin':EDIT_PIN,'x-file-name':encodeURIComponent(name)},body:blob});
+    try{const r=await fetch('/api/file',{method:'POST',headers:{'content-type':mime,'x-edit-pin':EDIT_PIN.trim(),'x-file-name':encodeURIComponent(name)},body:blob});
       if(r.status===403){EDIT_PIN=null;try{sessionStorage.removeItem('ortPin')}catch(e){};alert('Wrong edit PIN.');return}
       if(!r.ok)throw new Error(await r.text());const {id}=await r.json();o.evidence.push({title,name,mime,fileId:id,size:blob.size});
     }catch(err){alert('Upload failed: '+err.message);return}finally{busy(false)}}
@@ -1898,6 +1898,7 @@ function showLock(){
 }
 async function ensurePin(){
   if(EDIT_PIN)return true;
+  try{const r0=await fetch('/api/data',{method:'POST',headers:{'x-edit-pin':''}});if(r0.ok){EDIT_PIN=' ';return true}}catch(e){} // no PIN configured on the server
   const v=await ask({icon:'🔐',title:'Edit PIN',text:'Enter the edit PIN to save your changes online. You only need it once per session.',ok:'Save changes',
     fields:[{k:'pin',type:'password',placeholder:'Edit PIN'}],
     validate:async v=>{if(!v.pin)return 'Please enter the PIN';try{const r=await fetch('/api/data',{method:'POST',headers:{'x-edit-pin':v.pin}});return r.ok?'':'Wrong PIN – try again'}catch(e){return 'No connection – try again'}}});
@@ -1908,7 +1909,7 @@ async function saveOnline(){
   busy(true);
   try{
     const base=JSON.parse(ORIG_JSON).savedAt||'';
-    const r=await fetch('/api/data',{method:'PUT',headers:{'content-type':'application/json','x-edit-pin':EDIT_PIN,'x-base-rev':base},body:JSON.stringify(DATA)});
+    const r=await fetch('/api/data',{method:'PUT',headers:{'content-type':'application/json','x-edit-pin':EDIT_PIN.trim(),'x-base-rev':base},body:JSON.stringify(DATA)});
     if(r.status===403){EDIT_PIN=null;try{sessionStorage.removeItem('ortPin')}catch(e){};alert('Wrong edit PIN.');return false}
     if(r.status===409){alert('Someone else saved a newer version after you opened the page. Your edits were NOT saved.\n\nTip: download a copy (Settings → it stays on screen), reload the page and re-apply your changes.');return false}
     if(!r.ok)throw new Error(await r.text());

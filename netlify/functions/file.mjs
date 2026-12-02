@@ -29,7 +29,7 @@ export default async (req) => {
 
   if (req.method === "POST") {
     const pin = Netlify.env.get("EDIT_PIN");
-    if (!pin || req.headers.get("x-edit-pin") !== pin) return json({ error: "Wrong PIN" }, 403);
+    if (pin && req.headers.get("x-edit-pin") !== pin) return json({ error: "Wrong PIN" }, 403); // no EDIT_PIN set = open uploads
     const buf = await req.arrayBuffer();
     if (!buf.byteLength) return json({ error: "Empty file" }, 400);
     if (buf.byteLength > MAX) return json({ error: "File larger than 4 MB" }, 413);

@@ -11,7 +11,7 @@ const json = (body, status = 200) =>
 export default async (req) => {
   const store = getStore({ name: "roadmap", consistency: "strong" });
   const pin = Netlify.env.get("EDIT_PIN");
-  const okPin = () => pin && req.headers.get("x-edit-pin") === pin;
+  const okPin = () => !pin || req.headers.get("x-edit-pin") === pin; // no EDIT_PIN set = anyone can save
   const viewPin = Netlify.env.get("VIEW_PIN"); // optional access password for viewers
   const okView = () => !viewPin || req.headers.get("x-view-pin") === viewPin || okPin();
 
