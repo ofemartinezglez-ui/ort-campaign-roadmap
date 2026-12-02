@@ -1,4 +1,5 @@
 // ORT Campaign Roadmap – shared data (Netlify Functions v2 + Netlify Blobs)
+// GET  /api/data?history=list -> previous saves; /api/data?v=history/<savedAt> -> one previous save
 // GET  /api/data            -> latest roadmap JSON (initial data from seed.mjs until the first save); needs x-view-pin if VIEW_PIN is set
 // POST /api/data            -> checks the edit PIN (header x-edit-pin)
 // PUT  /api/data            -> saves the roadmap (needs x-edit-pin; x-base-rev guards against overwriting a newer save)
@@ -17,6 +18,28 @@ export default async (req) => {
 
   if (req.method === "GET") {
     if (!okView()) return json({ error: "Access password required" }, 401);
+    const url = new URL(req.url);
+    if (url.searchParams.get("history") === "list") {
+      // list of previous saves (newest first) with a small summary of each
+      const { blobs } = await store.list({ prefix: "history/" });
+      const keys = blobs.map(b => b.key).sort().reverse().slice(0, 60);
+      const out = [];
+      for (const key of keys) {
+        try {
+          const d = JSON.parse(await store.get(key, { type: "text" }));
+          let items = 0, prodDates = 0, launchDates = 0, approved = 0;
+          (d.campaigns || []).forEach(c => (c.items || []).forEach(i => { items++; if (i.pFrom) prodDates++; if (i.lFrom || i.date) launchDates++; if (i.approval === "approved") approved++; }));
+          out.push({ key, savedAt: d.savedAt || key.slice(8), campaigns: (d.campaigns || []).length, items, prodDates, launchDates, approved });
+        } catch { out.push({ key, savedAt: key.slice(8) }); }
+      }
+      return json({ versions: out });
+    }
+    const v = url.searchParams.get("v");
+    if (v) {
+      if (!v.startsWith("history/")) return json({ error: "Bad version" }, 400);
+      const old = await store.get(v, { type: "text" });
+      return old ? new Response(old, { headers: { "content-type": "application/json", "cache-control": "no-store" } }) : json({ error: "Not found" }, 404);
+    }
     const data = await store.get("data", { type: "text" });
     return new Response(data || JSON.stringify(seed), { headers: { "content-type": "application/json", "cache-control": "no-store" } });
   }

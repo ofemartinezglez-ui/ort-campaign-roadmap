@@ -610,6 +610,11 @@ body.booting #page{visibility:hidden}
 .nchip.on{border-color:#0A2A5E;background:#0A2A5E;color:#fff}.nchip.on em{background:rgba(255,255,255,.2);color:#fff}.nchip.on .av{background:#fff;color:#0A2A5E}
 .nhint{font-size:11.5px!important;color:#64748B!important;margin:0!important;min-height:0}
 
+.vh{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 12px;border:1px solid #E3E8EF;border-radius:10px;margin-top:8px}
+.vh.cur{background:#F1F6FD;border-color:#C9DBF2}
+.vh b{font-size:13px;color:#0F172A}.vh small{display:block;font-size:11px;color:#64748B}
+.vhb{display:flex;gap:6px;flex:0 0 auto}.vhb button{border:1.5px solid #CBD5E1;background:#fff;border-radius:16px;padding:5px 10px;font:700 11.5px inherit;font-family:inherit;color:#0A2A5E;cursor:pointer}
+.vhb button:first-child{background:#0A2A5E;border-color:#0A2A5E;color:#fff}.vhb button:disabled{opacity:.4;cursor:default}
 /* ===== list view v4 (clean, equal cards) ===== */
 body.vlist .listv{display:grid!important;columns:auto!important;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px;align-items:stretch}
 .apstack{display:flex;height:8px;border-radius:6px;overflow:hidden;background:#EEF1F5;gap:2px}
@@ -756,6 +761,7 @@ body:not(.editmode) .apq{display:none}
       <button onclick="openApprovals()" title="Date approvals">📨 Approvals<span class="badge" id="apBadge">0</span></button>
       <button onclick="openSendTL()" title="Send dates to the team leader">📤 Send to TL</button>
       <button onclick="openSettings()" title="People & settings">👥 People</button>
+      <button onclick="openHistory()" title="Earlier versions">🕘 History</button>
       <span class="eb-sep"></span>
       <button class="pri" id="saveBtn" onclick="saveAll()" title="Save and finish editing">💾 Save &amp; finish</button>
       <button class="done" onclick="toggleEdit()" title="Leave edit mode">Exit</button>
@@ -4146,6 +4152,37 @@ function openNotify(beforeJSON){
   M.onmousedown=e=>{if(e.target===M)M.classList.remove('on')};
 }
 
+/* ---- version history (online) ---- */
+const vStats=d=>{let pr=0,la=0,ap=0;(d.campaigns||[]).forEach(c=>(c.items||[]).forEach(i=>{if(i.pFrom)pr++;if(i.lFrom||i.date)la++;if(i.approval==='approved')ap++}));return{pr,la,ap}};
+async function getVersion(key){const r=await fetch('/api/data?v='+encodeURIComponent(key),{cache:'no-store',headers:{'x-view-pin':VIEW_KEY,'x-edit-pin':(EDIT_PIN||'').trim()}});if(!r.ok)throw new Error('Could not load that version');return r.json()}
+async function openHistory(){
+  if(!ONLINE){toast('Version history works on the online page (ortcampaignsplan.netlify.app)',null,null,5000);return}
+  busy(true);let list=[];
+  try{const r=await fetch('/api/data?history=list',{cache:'no-store',headers:{'x-view-pin':VIEW_KEY,'x-edit-pin':(EDIT_PIN||'').trim()}});const j=await r.json();list=j.versions||[]}catch(e){}
+  busy(false);
+  const cur=vStats(DATA),when=t=>{const d=new Date(t);return isNaN(d)?t:d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' · '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})};
+  const html=`<div class="ph2" style="--c:#0B5CAD;--cd:#061B3F"><button class="x" onclick="closePanel()">×</button><small>SAFETY NET</small><div style="font-size:20px;font-weight:800;margin-top:4px">🕘 Version history</div></div>
+  <div class="pb2"><div class="hint2">Every time someone saves, the previous version is kept here. Bring back just the <b>production dates</b> (keeps everything else you changed since) or the <b>whole version</b>. Nothing is saved until you click 💾 Save.</div>
+  <div class="vh cur"><div><b>Now</b><small>${cur.pr} production dates · ${cur.la} launch dates · ${cur.ap} approved</small></div></div>
+  ${list.length?list.map(v=>`<div class="vh"><div><b>${when(v.savedAt)}</b><small>${v.prodDates??'?'} production dates · ${v.launchDates??'?'} launch dates · ${v.approved??'?'} approved</small></div>
+    <div class="vhb"><button onclick="restoreProd('${esc(v.key)}')" ${v.prodDates?'':'disabled'}>Production dates</button><button onclick="restoreAll('${esc(v.key)}')">Whole version</button></div></div>`).join(''):'<div class="hint2">No previous versions yet.</div>'}
+  </div><div class="pf"><span style="flex:1"></span><button onclick="closePanel()">Close</button></div>`;
+  openPanel(html,'',{t:'hist'});
+}
+async function restoreProd(key){busy(true);try{const d=await getVersion(key);
+    const byC={};(d.campaigns||[]).forEach(c=>{byC[c.id]={};(c.items||[]).forEach(i=>{byC[c.id][i.id||i.name]=i;byC[c.id]['n:'+i.name]=i})});
+    pushUndo();let n=0;
+    DATA.campaigns.forEach(c=>(c.items||[]).forEach(i=>{const m=byC[c.id];if(!m)return;const o=m[i.id||i.name]||m['n:'+i.name];if(!o||i.event)return;
+      if(o.pFrom&&!i.pFrom){i.pFrom=o.pFrom;i.pTo=o.pTo||o.pFrom;n++}
+      if(i.prod==null&&o.prod!=null)i.prod=o.prod}));
+    busy(false);if(!EDIT)toggleEdit();changed();closePanel();
+    toast(n?`${n} production date${n===1?'':'s'} brought back – check them and click 💾 Save & finish`:'Those production dates are already there – nothing to bring back',null,null,7000);
+  }catch(e){busy(false);alert(e.message)}}
+async function restoreAll(key){if(!confirm('Replace the whole roadmap on screen with this older version?\n\nChanges made after it will be lost when you save. (You can still Undo before saving.)'))return;
+  busy(true);try{const d=await getVersion(key);pushUndo();const sa=DATA.savedAt;DATA=d.version===2?d:migrateV1(d);DATA.savedAt=sa;
+    busy(false);if(!EDIT)toggleEdit();changed();closePanel();toast('Older version loaded – check it and click 💾 Save & finish to keep it',null,null,7000)}
+  catch(e){busy(false);alert(e.message)}}
+
 /* ---- send to team leader ---- */
 function tlName(){if(DATA.tl)return DATA.tl;const n={};DATA.campaigns.forEach(c=>[c,...(c.items||[])].forEach(o=>{if(o.approver)n[o.approver]=(n[o.approver]||0)+1}));return Object.entries(n).sort((a,b)=>b[1]-a[1])[0]?.[0]||''}
 function tlGreet(){if(DATA.tlGreet)return DATA.tlGreet;const n=tlName();return /khaled hadi/i.test(n)?'Bu Hadi':(n.split(/\s+/)[0]||'')}
@@ -4290,6 +4327,7 @@ function openSettings(){
       <label>Title<input data-g="launchName" value="${esc(DATA.launchName||'')}"></label><label>Date<input type="date" data-g="launchDate" value="${DATA.launchDate||''}"></label></div></div>
     <div class="sec"><h4>⇪ IMPORT</h4><div class="hint2" style="margin-bottom:8px">Bring in the data from a previous roadmap file (older versions are converted automatically).</div>
       <div class="evadd"><button onclick="importFile()">Import from a roadmap file…</button></div></div>
+    <div class="sec"><h4>🕘 VERSION HISTORY</h4><div class="hint2" style="margin-bottom:8px">Something disappeared? Bring back production dates or a whole earlier version.</div><div class="evadd"><button onclick="openHistory()">Open version history…</button></div></div>
     <div class="sec"><h4>↺ DISCARD</h4><div class="evadd"><button onclick="discardAll()">Discard all unsaved changes</button></div></div>
   </div><div class="pf"><button onclick="undo()" title="Undo last change">↶ Undo</button><span style="flex:1"></span><button onclick="closePanel()">Close</button><button class="pri" onclick="saveAll()">💾 Save</button></div>`;
   openPanel(html,'',{t:'set'});
@@ -4430,6 +4468,8 @@ async function ensurePin(){
 }
 async function saveOnline(){
   if(!(await ensurePin()))return false;
+  {const a=vStats(JSON.parse(ORIG_JSON)),b=vStats(DATA),lost=a.pr-b.pr;
+   if(lost>=2&&!confirm(`Careful: this save removes the production dates of ${lost} deliverables (${a.pr} → ${b.pr}).\n\nOK = save anyway · Cancel = don't save`))return false}
   busy(true);
   try{
     const base=JSON.parse(ORIG_JSON).savedAt||'';
@@ -4447,6 +4487,8 @@ function liveChip(){const el=document.getElementById('live');if(!el)return;
   el.innerHTML='● Live'+(t?` · updated ${t.toLocaleDateString('en-GB',{day:'numeric',month:'short'})} ${t.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}`:'');}
 addEventListener('beforeunload',e=>{if(isDirty()){e.preventDefault();e.returnValue=''}});
 function draftCheck(){try{const d=localStorage.getItem(DRAFT_KEY);
+  if(d&&ONLINE){let base='';try{base=JSON.parse(d).savedAt||''}catch(e){}
+    if(base!==(JSON.parse(ORIG_JSON).savedAt||'')){clearDraft();return}} // draft was made on an older version → never offer it
   if(d&&d!==ORIG_JSON){const b=document.getElementById('draftbar');b.classList.add('on');
     b.querySelector('.rs').onclick=()=>{DATA=JSON.parse(d);b.classList.remove('on');render();if(!EDIT)toggleEdit()};
     b.querySelector('.ds').onclick=()=>{clearDraft();b.classList.remove('on')};}
